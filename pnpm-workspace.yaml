@@ -1,2 +1,7 @@
 allowBuilds:
   esbuild: true
+
+# Parche temporal para alertas de Dependabot #10 y #12 (vía eslint-plugin-obsidianmd).
+# Se puede eliminar cuando eslint-plugin-obsidianmd actualice sus subdependencias.
+overrides:
+  'minimatch@>=7.0.0 <=11.0.7': '^11.0.8'
