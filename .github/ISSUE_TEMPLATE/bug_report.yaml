@@ -2,6 +2,7 @@ name: 🐛 Report a bug
 description: Create a report to help us improve the project.
 title: "[Bug]: "
 labels: ["bug"]
+assignees: ["Soviji13"]
 body:
   - type: markdown
     attributes:

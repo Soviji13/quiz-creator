@@ -2,6 +2,7 @@ name: ⚡ Performance or internal code improvement
 description: Propose performance optimizations, refactors, technical cleanup, or test coverage improvements.
 title: "[Improvement]: "
 labels: ["improvement"]
+assignees: ["Soviji13"]
 body:
   - type: markdown
     attributes:

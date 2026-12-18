@@ -1,5 +1,6 @@
 name: 📝 Other
 description: Open an issue that does not fit into the other categories.
+assignees: ["Soviji13"]
 body:
   - type: markdown
     attributes:

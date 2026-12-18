@@ -2,6 +2,7 @@ name: ✨ Request a new feature
 description: Suggest a new feature or an enhancement to an existing one.
 title: "[Feature]: "
 labels: ["enhancement"]
+assignees: ["Soviji13"]
 body:
   - type: markdown
     attributes:
