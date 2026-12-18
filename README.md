@@ -83,6 +83,7 @@ Contributions are welcome! Before opening an issue or pull request, please read 
 ## Contact
 
 - **Author**: Sofía Villalba Jiménez ([@Soviji13](https://github.com/Soviji13))
+- **Email**: [sofiasivillalbajimenez@gmail.com](mailto:sofiasivillalbajimenez@gmail.com)
 - **Questions, bugs & feature ideas**: [GitHub Issues](https://github.com/Soviji13/quiz-creator/issues)
 - **Support the project**: [Ko-fi](https://ko-fi.com/soviji13)
 

@@ -79,4 +79,26 @@ Closes #26
    pnpm run build
    ```
 4. Commit your changes following the [commit message convention](#commit-messages-conventional-commits).
-5. Open a pull request against `main` referencing the related issue (`Closes #<issue-number>`).
+5. Open a pull request against `main` using the structure below.
+
+### Pull request structure
+
+All pull request descriptions must follow this template:
+
+```markdown
+## Context
+Explain why this change is needed and list the issue(s) it closes:
+- Closes #<issue-number>
+
+## What changed
+Summarize the changes introduced in this PR.
+
+## What was there before
+Describe the previous behavior or state before these changes.
+
+## How to verify
+List the steps, commands, or test cases to verify the changes.
+
+## Extras
+Optional screenshots, recordings, or any additional notes.
+```
