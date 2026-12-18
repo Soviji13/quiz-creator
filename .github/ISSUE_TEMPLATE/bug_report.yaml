@@ -1,0 +1,40 @@
+name: 🐛 Report a bug
+description: Create a report to help us improve the project.
+title: "[Bug]: "
+labels: ["bug"]
+assignees: ["Soviji13"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report this issue! Before opening a new issue, please search existing ones to avoid duplicates.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Provide a clear and concise description of the bug (unexpected behavior, crash, or quiz parsing/evaluation error).
+      placeholder: Tell us what you saw...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce this issue?
+      value: |
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: quiz-example
+    attributes:
+      label: Example quiz block
+      description: If the issue happens with a specific quiz, paste an example block here so we can easily reproduce it.
+      placeholder: |
+        ```quiz
+        ...
+        ```
+    validations:
+      required: false

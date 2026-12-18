@@ -1,0 +1,24 @@
+name: 📝 Other
+description: Open an issue that does not fit into the other categories.
+assignees: ["Soviji13"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for opening an issue! If you have a general question or want to discuss an idea, consider starting a thread in GitHub Discussions instead.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clearly explain what this issue is about.
+      placeholder: Describe your topic or request...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add any extra details, links, or screenshots that might be helpful.
+      placeholder: Optional...
+    validations:
+      required: false

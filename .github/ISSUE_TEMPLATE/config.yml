@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Start a discussion
+    url: https://github.com/Soviji13/quiz-creator/discussions
+    about: Have a question, need help, or want to discuss an idea before opening an issue? Join GitHub Discussions.

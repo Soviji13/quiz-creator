@@ -1,0 +1,47 @@
+name: ⚡ Performance or internal code improvement
+description: Propose performance optimizations, refactors, technical cleanup, or test coverage improvements.
+title: "[Improvement]: "
+labels: ["improvement"]
+assignees: ["Soviji13"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve the quality and performance of the project! Before opening a new issue, please check existing ones to avoid duplicates.
+  - type: dropdown
+    id: improvement-type
+    attributes:
+      label: Type of improvement
+      description: Select the main area of your proposal.
+      options:
+        - Performance
+        - Refactor / technical cleanup
+        - Test coverage
+        - Architecture
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What can be improved?
+      description: Describe the bottleneck, technical debt, or area of the codebase that can be improved.
+      placeholder: Explain which part of the project is affected and why...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested approach
+      description: If you already have an idea on how to tackle this, share it here.
+      placeholder: Optional...
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Expected impact
+      description: What benefit would this change bring (load time, memory usage, maintainability, etc.)?
+      placeholder: Optional...
+    validations:
+      required: false
