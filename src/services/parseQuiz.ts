@@ -3,7 +3,7 @@
 import { ChoiceAnswer, OpenEndedAnswer } from "../types/answers";
 import { ChoiceQuestionBlock, OpenEndedBlock } from "../types/questions";
 import { QuizQuestion } from "../types/quiz";
-import { generateDeterministicHash, getNoteIdPrefix } from "../utils/hash";
+import { generateDeterministicHash } from "../utils/hash";
 import { escapeRegex } from "../utils/regex";
 
 /**
@@ -38,10 +38,9 @@ const KEYWORD_INDICATOR = '*';
 
 
 /* Función principal */
-export function parseQuiz (input: string, sourcePath: string = ""): QuizQuestion[] {
+export function parseQuiz (input: string): QuizQuestion[] {
 
   const output: QuizQuestion[] = [];
-  const notePrefix = getNoteIdPrefix(sourcePath);
   const questionOccurrences = new Map<string, number>();
 
   input = input.trim();
@@ -99,9 +98,9 @@ export function parseQuiz (input: string, sourcePath: string = ""): QuizQuestion
 
     // Construimos la pregunta
     if (gotExplanation && gotQuestion) {
-      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, notePrefix, questionOccurrences, explanation);
+      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, questionOccurrences, explanation);
     } else if (gotQuestion) {
-      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, notePrefix, questionOccurrences);
+      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, questionOccurrences);
     }
   }
 
@@ -208,7 +207,6 @@ function addToQuiz (
   choiceAnswers: ChoiceAnswer[], 
   quiz: QuizQuestion[],
   question: string,
-  notePrefix: string,
   questionOccurrences: Map<string, number>,
   explanation?: string
 ): void {
@@ -218,11 +216,11 @@ function addToQuiz (
     const questionContentKey = buildQuestionContentKey("choice", question, questionOccurrences);
     const deterministicChoices: ChoiceAnswer[] = choiceAnswers.map((choice, index) => ({
       ...choice,
-      id: `${notePrefix}c-${generateDeterministicHash(`${questionContentKey}::${index}::${choice.text}`)}`,
+      id: `c-${generateDeterministicHash(`${questionContentKey}::${index}::${choice.text}`)}`,
     }));
 
     const choiceBlock: ChoiceQuestionBlock = {
-      id: `${notePrefix}q-${generateDeterministicHash(questionContentKey)}`,
+      id: `q-${generateDeterministicHash(questionContentKey)}`,
       question: question,
       choices: deterministicChoices,
       type: 'choice'
@@ -237,11 +235,11 @@ function addToQuiz (
     const questionContentKey = buildQuestionContentKey("open-ended", question, questionOccurrences);
 
     const openEndedBlock: OpenEndedBlock = {
-      id: `${notePrefix}q-${generateDeterministicHash(questionContentKey)}`,
+      id: `q-${generateDeterministicHash(questionContentKey)}`,
       question: question,
       correctAnswer: {
         ...openEndedAnswer,
-        id: `${notePrefix}a-${generateDeterministicHash(`${questionContentKey}::${openEndedAnswer.answer}`)}`,
+        id: `a-${generateDeterministicHash(`${questionContentKey}::${openEndedAnswer.answer}`)}`,
       },
       type: 'open-ended'
     }

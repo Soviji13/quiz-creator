@@ -1,4 +1,4 @@
-/* Servicio de persistencia del estado de los quizzes por nota */
+/* Servicio de persistencia del estado de los quizzes encapsulado por ruta de nota */
 
 import type { UserOpenEndedAnswers, UserTestSelections } from "../types/answers";
 import type {
@@ -6,7 +6,6 @@ import type {
   PersistedNoteQuizState,
   QuizBlockState,
 } from "../types/storage";
-import { getNoteIdPrefix } from "../utils/hash";
 
 const STORAGE_KEY_PREFIX = "quiz-creator:state:";
 
@@ -74,12 +73,6 @@ function sanitizePersistedState(raw: unknown): PersistedNoteQuizState {
     openEndedSelections,
     evaluatedQuestions,
   };
-}
-
-function replaceIdPrefix(id: string, oldPrefix: string, newPrefix: string): string {
-  return id.startsWith(oldPrefix)
-    ? `${newPrefix}${id.slice(oldPrefix.length)}`
-    : id;
 }
 
 export class QuizStateStorage {
@@ -173,7 +166,7 @@ export class QuizStateStorage {
     });
   }
 
-  /* Migra claves e IDs deterministas cuando una nota cambia de ruta o nombre */
+  /* Mueve el estado almacenado cuando una nota cambia de ruta o nombre */
   renameNoteState(oldPath: string, newPath: string): void {
     const cleanOldPath = oldPath.trim();
     const cleanNewPath = newPath.trim();
@@ -194,32 +187,7 @@ export class QuizStateStorage {
       return;
     }
 
-    const oldPrefix = getNoteIdPrefix(cleanOldPath);
-    const newPrefix = getNoteIdPrefix(cleanNewPath);
-
-    const testSelections: UserTestSelections = {};
-    for (const [questionId, choiceIds] of Object.entries(oldState.testSelections)) {
-      const migratedQuestionId = replaceIdPrefix(questionId, oldPrefix, newPrefix);
-      testSelections[migratedQuestionId] = choiceIds.map((choiceId) =>
-        replaceIdPrefix(choiceId, oldPrefix, newPrefix)
-      );
-    }
-
-    const openEndedSelections: UserOpenEndedAnswers = {};
-    for (const [questionId, answer] of Object.entries(oldState.openEndedSelections)) {
-      const migratedQuestionId = replaceIdPrefix(questionId, oldPrefix, newPrefix);
-      openEndedSelections[migratedQuestionId] = answer;
-    }
-
-    const evaluatedQuestions = oldState.evaluatedQuestions.map((questionId) =>
-      replaceIdPrefix(questionId, oldPrefix, newPrefix)
-    );
-
-    this.adapter.save(getStorageKey(cleanNewPath), {
-      testSelections,
-      openEndedSelections,
-      evaluatedQuestions,
-    });
+    this.adapter.save(getStorageKey(cleanNewPath), oldState);
     this.adapter.save(oldKey, null);
   }
 

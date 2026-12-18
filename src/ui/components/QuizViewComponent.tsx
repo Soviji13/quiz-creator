@@ -2,19 +2,13 @@
 
 import { TestAnswerComponent } from "./TestAnswerComponent"
 import { useTest } from "../hooks/useQuiz"
-import { QuizQuestion } from "../../types/quiz";
-import type { QuizStateStorage } from "../../services/quizStateStorage";
+import type { QuizSession } from "../../types/storage";
 import { OVER_SCORE } from '../../constants'
 import { QuizBlockComponent } from "./QuizBlockComponent";
 import { OpenEndedAnswerComponent } from "./OpenEndedAnswerComponent";
 
-export interface QuizViewProps {
-  quizQuestions: QuizQuestion[];
-  sourcePath?: string;
-  stateStorage?: QuizStateStorage;
-}
-
-export function QuizViewComponent ({ quizQuestions, sourcePath, stateStorage }: QuizViewProps) {
+export function QuizViewComponent ({ session }: { session: QuizSession }) {
+  const { questions: quizQuestions } = session;
 
   const { 
     toggleTestAnswer,
@@ -26,11 +20,7 @@ export function QuizViewComponent ({ quizQuestions, sourcePath, stateStorage }: 
     showResults,
     quizResult,
     score
-  } = useTest({
-    quizQuestions,
-    ...(sourcePath !== undefined && { sourcePath }),
-    ...(stateStorage !== undefined && { stateStorage }),
-  });
+  } = useTest(session);
   
   return (
     <div>

@@ -42,7 +42,7 @@ describe("QuizStateStorage - lectura inicial y saneamiento", () => {
       showResults: false,
     });
 
-    data.set("quiz-creator:state:notas/parcial.md", {
+    data.set("quiz-creator:state:notas/sin-evaluadas.md", {
       testSelections: {
         q1: ["c1", 42, "", null],
         q2: "no-es-array",
@@ -53,18 +53,27 @@ describe("QuizStateStorage - lectura inicial y saneamiento", () => {
         q2: "",
         q3: 123,
       },
-      evaluatedQuestions: ["q1", "q1", "", 99],
     });
 
-    expect(storage.getBlockState("notas/parcial.md", ["q1", "q2", "q3"])).toEqual({
+    expect(storage.getBlockState("notas/sin-evaluadas.md", ["q1", "q2", "q3"])).toEqual({
       testSelections: { q1: ["c1"] },
       openEndedSelections: { q1: "respuesta válida" },
       showResults: false,
     });
+
+    data.set("quiz-creator:state:notas/parcial.md", {
+      evaluatedQuestions: ["q1", "q1", "", 99],
+    });
+
+    expect(storage.getBlockState("notas/parcial.md", ["q1"])).toEqual({
+      testSelections: {},
+      openEndedSelections: {},
+      showResults: true,
+    });
   });
 });
 
-describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
+describe("QuizStateStorage - guardado, aislamiento por nota y limpieza", () => {
   it("debe persistir respuestas tipo test, desarrollo y showResults entre re-renderizados", () => {
     const { storage } = createMemoryStorage();
     const sourcePath = "asignaturas/is/tema1.md";
@@ -77,8 +86,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
 > Grado en que los elementos de un *módulo* pertenecen *juntos*
 `;
 
-    // Primer renderizado
-    const firstRender = parseQuiz(markdown, sourcePath) as [ChoiceQuestionBlock, OpenEndedBlock];
+    const firstRender = parseQuiz(markdown) as [ChoiceQuestionBlock, OpenEndedBlock];
     const firstIds = firstRender.map((q) => q.id);
     const chosenChoiceId = firstRender[0].choices[0]!.id;
 
@@ -88,8 +96,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
       showResults: true,
     });
 
-    // Segundo renderizado (tras salir del modo edición o reiniciar Obsidian)
-    const secondRender = parseQuiz(markdown, sourcePath) as [ChoiceQuestionBlock, OpenEndedBlock];
+    const secondRender = parseQuiz(markdown) as [ChoiceQuestionBlock, OpenEndedBlock];
     const restored = storage.getBlockState(
       sourcePath,
       secondRender.map((q) => q.id)
@@ -102,7 +109,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
     });
   });
 
-  it("debe aislar el estado de preguntas idénticas situadas en notas distintas", () => {
+  it("debe aislar el estado de preguntas idénticas situadas en notas distintas aunque sus IDs sean iguales", () => {
     const { storage } = createMemoryStorage();
     const markdown = `
 # ¿Capital de Francia?
@@ -110,25 +117,16 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
 [] Lyon
 `;
 
-    const noteAQuestions = parseQuiz(markdown, "geografia/tema1.md") as ChoiceQuestionBlock[];
-    const noteBQuestions = parseQuiz(markdown, "geografia/repaso.md") as ChoiceQuestionBlock[];
+    const questions = parseQuiz(markdown) as ChoiceQuestionBlock[];
+    const questionIds = questions.map((q) => q.id);
 
-    storage.saveBlockState(
-      "geografia/tema1.md",
-      noteAQuestions.map((q) => q.id),
-      {
-        testSelections: { [noteAQuestions[0]!.id]: [noteAQuestions[0]!.choices[0]!.id] },
-        openEndedSelections: {},
-        showResults: true,
-      }
-    );
+    storage.saveBlockState("geografia/tema1.md", questionIds, {
+      testSelections: { [questions[0]!.id]: [questions[0]!.choices[0]!.id] },
+      openEndedSelections: {},
+      showResults: true,
+    });
 
-    expect(
-      storage.getBlockState(
-        "geografia/repaso.md",
-        noteBQuestions.map((q) => q.id)
-      )
-    ).toEqual({
+    expect(storage.getBlockState("geografia/repaso.md", questionIds)).toEqual({
       testSelections: {},
       openEndedSelections: {},
       showResults: false,
@@ -139,8 +137,8 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
     const { data, storage } = createMemoryStorage();
     const sourcePath = "apuntes/nota-con-dos-quizzes.md";
 
-    const block1 = parseQuiz("# Pregunta bloque 1\n[x] Sí\n[] No", sourcePath) as ChoiceQuestionBlock[];
-    const block2 = parseQuiz("# Pregunta bloque 2\n> Respuesta *clave*", sourcePath) as OpenEndedBlock[];
+    const block1 = parseQuiz("# Pregunta bloque 1\n[x] Sí\n[] No") as ChoiceQuestionBlock[];
+    const block2 = parseQuiz("# Pregunta bloque 2\n> Respuesta *clave*") as OpenEndedBlock[];
 
     const block1Ids = block1.map((q) => q.id);
     const block2Ids = block2.map((q) => q.id);
@@ -157,7 +155,6 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
       showResults: false,
     });
 
-    // Limpiamos solo el bloque 1
     storage.clearBlockState(sourcePath, block1Ids);
 
     expect(storage.getBlockState(sourcePath, block1Ids)).toEqual({
@@ -172,7 +169,6 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
       showResults: false,
     });
 
-    // Al limpiar también el bloque 2, la clave completa debe borrarse del almacenamiento
     storage.clearBlockState(sourcePath, block2Ids);
     expect(data.has(`quiz-creator:state:${sourcePath}`)).toBe(false);
   });
@@ -181,7 +177,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
     const { storage } = createMemoryStorage();
     const sourcePath = "notas/ampliable.md";
 
-    const initialQuiz = parseQuiz("# Pregunta 1\n[x] A\n[] B", sourcePath) as ChoiceQuestionBlock[];
+    const initialQuiz = parseQuiz("# Pregunta 1\n[x] A\n[] B") as ChoiceQuestionBlock[];
     storage.saveBlockState(
       sourcePath,
       initialQuiz.map((q) => q.id),
@@ -193,8 +189,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
     );
 
     const expandedQuiz = parseQuiz(
-      "# Pregunta 1\n[x] A\n[] B\n---\n# Pregunta 2 nueva\n[x] C\n[] D",
-      sourcePath
+      "# Pregunta 1\n[x] A\n[] B\n---\n# Pregunta 2 nueva\n[x] C\n[] D"
     ) as ChoiceQuestionBlock[];
 
     const restored = storage.getBlockState(
@@ -210,7 +205,7 @@ describe("QuizStateStorage - guardado, re-renderizado y limpieza", () => {
 });
 
 describe("QuizStateStorage - renombrado y borrado de notas", () => {
-  it("debe migrar las respuestas y los ids deterministas cuando se renombra o mueve una nota", () => {
+  it("debe mover el estado intacto a la nueva clave cuando se renombra o mueve una nota", () => {
     const { data, storage } = createMemoryStorage();
     const oldPath = "borradores/quiz.md";
     const newPath = "temario/tema-final.md";
@@ -223,30 +218,21 @@ describe("QuizStateStorage - renombrado y borrado de notas", () => {
 > Texto con *palabra*
 `;
 
-    const parsedOld = parseQuiz(markdown, oldPath) as [ChoiceQuestionBlock, OpenEndedBlock];
-    storage.saveBlockState(
-      oldPath,
-      parsedOld.map((q) => q.id),
-      {
-        testSelections: { [parsedOld[0].id]: [parsedOld[0].choices[1]!.id] },
-        openEndedSelections: { [parsedOld[1].id]: "Mi texto con palabra" },
-        showResults: true,
-      }
-    );
+    const questions = parseQuiz(markdown) as [ChoiceQuestionBlock, OpenEndedBlock];
+    const questionIds = questions.map((q) => q.id);
+
+    storage.saveBlockState(oldPath, questionIds, {
+      testSelections: { [questions[0].id]: [questions[0].choices[1]!.id] },
+      openEndedSelections: { [questions[1].id]: "Mi texto con palabra" },
+      showResults: true,
+    });
 
     storage.renameNoteState(oldPath, newPath);
 
     expect(data.has(`quiz-creator:state:${oldPath}`)).toBe(false);
-
-    const parsedNew = parseQuiz(markdown, newPath) as [ChoiceQuestionBlock, OpenEndedBlock];
-    const restoredAfterRename = storage.getBlockState(
-      newPath,
-      parsedNew.map((q) => q.id)
-    );
-
-    expect(restoredAfterRename).toEqual({
-      testSelections: { [parsedNew[0].id]: [parsedNew[0].choices[1]!.id] },
-      openEndedSelections: { [parsedNew[1].id]: "Mi texto con palabra" },
+    expect(storage.getBlockState(newPath, questionIds)).toEqual({
+      testSelections: { [questions[0].id]: [questions[0].choices[1]!.id] },
+      openEndedSelections: { [questions[1].id]: "Mi texto con palabra" },
       showResults: true,
     });
   });
@@ -259,28 +245,16 @@ describe("QuizStateStorage - renombrado y borrado de notas", () => {
     storage.renameNoteState("inexistente.md", "otra.md");
     expect(data.size).toBe(0);
 
-    // Si había basura vacía bajo la clave antigua, la limpia sin crear clave nueva
     data.set("quiz-creator:state:vacia.md", {});
     storage.renameNoteState("vacia.md", "destino.md");
     expect(data.has("quiz-creator:state:vacia.md")).toBe(false);
     expect(data.has("quiz-creator:state:destino.md")).toBe(false);
-
-    // Si algún id no lleva el prefijo antiguo, lo conserva intacto al migrar
-    data.set("quiz-creator:state:legacy.md", {
-      testSelections: { "custom-q": ["custom-c"] },
-    });
-    storage.renameNoteState("legacy.md", "legacy-new.md");
-    expect(storage.getBlockState("legacy-new.md", ["custom-q"])).toEqual({
-      testSelections: { "custom-q": ["custom-c"] },
-      openEndedSelections: {},
-      showResults: false,
-    });
   });
 
   it("debe eliminar el estado almacenado cuando se borra una nota e ignorar rutas vacías", () => {
     const { data, storage } = createMemoryStorage();
     const sourcePath = "notas/borrar.md";
-    const parsed = parseQuiz("# Pregunta\n[x] Opción", sourcePath) as ChoiceQuestionBlock[];
+    const parsed = parseQuiz("# Pregunta\n[x] Opción") as ChoiceQuestionBlock[];
 
     storage.saveBlockState(
       sourcePath,

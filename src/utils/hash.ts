@@ -9,8 +9,3 @@ export function generateDeterministicHash(value: string): string {
 
   return (hash >>> 0).toString(36);
 }
-
-/* Construye el prefijo determinista asociado a la ruta de una nota */
-export function getNoteIdPrefix(sourcePath: string): string {
-  return `${generateDeterministicHash(sourcePath.trim())}:`;
-}

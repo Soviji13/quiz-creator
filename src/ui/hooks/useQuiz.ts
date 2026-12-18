@@ -1,23 +1,22 @@
-/* Funciones que conectan la interfaz con la evaluación y persistencia del quiz */
+/* Funciones que conectan la interfaz con la evaluación y la sesión del quiz */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Result } from "../../types/results";
 import { ChoiceQuestionBlock, OpenEndedBlock } from "../../types/questions";
 import { evaluateChoices } from "../../services/evaluateChoices";
 import { OVER_SCORE } from "../../constants";
 import type { UserOpenEndedAnswers, UserTestSelections } from "../../types/answers";
-import type { QuizBlock, QuizQuestion } from "../../types/quiz";
-import type { QuizBlockState } from "../../types/storage";
+import type { QuizBlock } from "../../types/quiz";
+import type { QuizBlockState, QuizSession } from "../../types/storage";
 import { evaluateOpenEnded } from "../../services/evaluateOpenEnded";
-import type { QuizStateStorage } from "../../services/quizStateStorage";
 
 const OPEN_ENDED_SAVE_DEBOUNCE_MS = 300;
 
-export interface UseTestOptions {
-  quizQuestions?: QuizQuestion[];
-  sourcePath?: string;
-  stateStorage?: QuizStateStorage;
-}
+const EMPTY_BLOCK_STATE: QuizBlockState = {
+  testSelections: {},
+  openEndedSelections: {},
+  showResults: false,
+};
 
 function evaluateQuizQuestions(
   quizQuestions: QuizBlock[],
@@ -50,29 +49,13 @@ function evaluateQuizQuestions(
   };
 }
 
-export function useTest(options: UseTestOptions = {}) {
-  const { quizQuestions = [], sourcePath, stateStorage } = options;
-
-  const questionIds = useMemo(
-    () => quizQuestions.map((question) => question.id),
-    [quizQuestions]
-  );
-
-  const [initialState] = useState<QuizBlockState>(() => {
-    if (!stateStorage || !sourcePath) {
-      return {
-        testSelections: {},
-        openEndedSelections: {},
-        showResults: false,
-      };
-    }
-    return stateStorage.getBlockState(sourcePath, questionIds);
-  });
+export function useTest(session?: QuizSession) {
+  const initialState = session?.initialState ?? EMPTY_BLOCK_STATE;
 
   const [initialEvaluation] = useState(() =>
     initialState.showResults
       ? evaluateQuizQuestions(
-          quizQuestions,
+          session?.questions ?? [],
           initialState.testSelections,
           initialState.openEndedSelections
         )
@@ -108,16 +91,13 @@ export function useTest(options: UseTestOptions = {}) {
   const persistImmediately = (nextState: QuizBlockState) => {
     cancelPendingSave();
     latestStateRef.current = nextState;
-
-    if (stateStorage && sourcePath) {
-      stateStorage.saveBlockState(sourcePath, questionIds, nextState);
-    }
+    session?.saveState(nextState);
   };
 
   const scheduleDebouncedPersist = (nextState: QuizBlockState) => {
     latestStateRef.current = nextState;
 
-    if (!stateStorage || !sourcePath) {
+    if (!session) {
       return;
     }
 
@@ -129,7 +109,7 @@ export function useTest(options: UseTestOptions = {}) {
     debounceTimerRef.current = window.setTimeout(() => {
       debounceTimerRef.current = null;
       hasPendingSaveRef.current = false;
-      stateStorage.saveBlockState(sourcePath, questionIds, latestStateRef.current);
+      session.saveState(latestStateRef.current);
     }, OPEN_ENDED_SAVE_DEBOUNCE_MS);
   };
 
@@ -141,12 +121,12 @@ export function useTest(options: UseTestOptions = {}) {
         debounceTimerRef.current = null;
       }
 
-      if (hasPendingSaveRef.current && stateStorage && sourcePath) {
+      if (hasPendingSaveRef.current && session) {
         hasPendingSaveRef.current = false;
-        stateStorage.saveBlockState(sourcePath, questionIds, latestStateRef.current);
+        session.saveState(latestStateRef.current);
       }
     };
-  }, [stateStorage, sourcePath, questionIds]);
+  }, [session]);
 
   /* Marcar o desmarcar tipo test */
   const toggleTestAnswer = (answerId: string, questionId: string) => {
@@ -201,16 +181,10 @@ export function useTest(options: UseTestOptions = {}) {
     });
   };
 
-  /* Limpiar vistas y almacenamiento de este bloque */
+  /* Limpiar vistas y estado persistido del bloque */
   const clearSelections = () => {
     cancelPendingSave();
-
-    const emptyState: QuizBlockState = {
-      testSelections: {},
-      openEndedSelections: {},
-      showResults: false,
-    };
-    latestStateRef.current = emptyState;
+    latestStateRef.current = EMPTY_BLOCK_STATE;
 
     setTestSelections({});
     setOpenEndedSelections({});
@@ -218,9 +192,7 @@ export function useTest(options: UseTestOptions = {}) {
     setScore(0);
     setShowResults(false);
 
-    if (stateStorage && sourcePath) {
-      stateStorage.clearBlockState(sourcePath, questionIds);
-    }
+    session?.clearState();
   };
 
   return {
