@@ -392,6 +392,76 @@ describe("identificadores generados", () => {
 
     expect(result[0]?.correctAnswer.id).toBeTruthy();
   });
+
+  it("debe generar exactamente los mismos ids deterministas al re-parsear en la misma nota", () => {
+    const input = `
+# Pregunta tipo test
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta de desarrollo
+> Respuesta con *keyword*
+`;
+    const firstParse = parseQuiz(input, "apuntes/tema1.md") as [ChoiceQuestionBlock, OpenEndedBlock];
+    const secondParse = parseQuiz(input, "apuntes/tema1.md") as [ChoiceQuestionBlock, OpenEndedBlock];
+
+    expect(firstParse[0].id).toBe(secondParse[0].id);
+    expect(firstParse[0].choices.map((c) => c.id)).toEqual(secondParse[0].choices.map((c) => c.id));
+    expect(firstParse[1].id).toBe(secondParse[1].id);
+    expect(firstParse[1].correctAnswer.id).toBe(secondParse[1].correctAnswer.id);
+  });
+
+  it("debe generar ids distintos para la misma pregunta si pertenece a notas diferentes", () => {
+    const input = `
+# ¿Qué es el polimorfismo?
+[x] Capacidad de responder de distinta forma al mismo mensaje
+[] Un patrón de base de datos
+`;
+    const noteA = parseQuiz(input, "poo/tema1.md") as ChoiceQuestionBlock[];
+    const noteB = parseQuiz(input, "poo/simulacro.md") as ChoiceQuestionBlock[];
+
+    expect(noteA[0]?.id).not.toBe(noteB[0]?.id);
+    expect(noteA[0]?.choices[0]?.id).not.toBe(noteB[0]?.choices[0]?.id);
+  });
+
+  it("debe conservar los ids de las preguntas intactas cuando se edita otra pregunta del bloque", () => {
+    const beforeEdit = `
+# Pregunta 1
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta 2 con errata
+> Respuesta
+`;
+    const afterEdit = `
+# Pregunta 1
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta 2 corregida
+> Respuesta
+`;
+    const parsedBefore = parseQuiz(beforeEdit, "notas/examen.md") as [ChoiceQuestionBlock, OpenEndedBlock];
+    const parsedAfter = parseQuiz(afterEdit, "notas/examen.md") as [ChoiceQuestionBlock, OpenEndedBlock];
+
+    expect(parsedAfter[0].id).toBe(parsedBefore[0].id);
+    expect(parsedAfter[0].choices.map((c) => c.id)).toEqual(parsedBefore[0].choices.map((c) => c.id));
+    expect(parsedAfter[1].id).not.toBe(parsedBefore[1].id);
+  });
+
+  it("debe asignar ids distintos si una misma pregunta aparece repetida dos veces en el mismo bloque", () => {
+    const input = `
+# Pregunta repetida
+[x] Opción A
+---
+# Pregunta repetida
+[x] Opción A
+`;
+    const result = parseQuiz(input, "notas/repetidas.md") as [ChoiceQuestionBlock, ChoiceQuestionBlock];
+
+    expect(result[0].id).not.toBe(result[1].id);
+    expect(result[0].choices[0]?.id).not.toBe(result[1].choices[0]?.id);
+  });
 });
 
 describe("casos mixtos y ambiguos", () => {

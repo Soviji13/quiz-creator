@@ -3,11 +3,18 @@
 import { TestAnswerComponent } from "./TestAnswerComponent"
 import { useTest } from "../hooks/useQuiz"
 import { QuizQuestion } from "../../types/quiz";
+import type { QuizStateStorage } from "../../services/quizStateStorage";
 import { OVER_SCORE } from '../../constants'
 import { QuizBlockComponent } from "./QuizBlockComponent";
 import { OpenEndedAnswerComponent } from "./OpenEndedAnswerComponent";
 
-export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuestion[]}) {
+export interface QuizViewProps {
+  quizQuestions: QuizQuestion[];
+  sourcePath?: string;
+  stateStorage?: QuizStateStorage;
+}
+
+export function QuizViewComponent ({ quizQuestions, sourcePath, stateStorage }: QuizViewProps) {
 
   const { 
     toggleTestAnswer,
@@ -19,7 +26,11 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
     showResults,
     quizResult,
     score
-  } = useTest();
+  } = useTest({
+    quizQuestions,
+    ...(sourcePath !== undefined && { sourcePath }),
+    ...(stateStorage !== undefined && { stateStorage }),
+  });
   
   return (
     <div>
@@ -64,14 +75,23 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
       <div style={{display: 'flex', alignItems: 'center'}}>
         <button 
           className="button"
-          onClick={() => {getResults(quizQuestions)}}
+          type="button"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            getResults(quizQuestions);
+          }}
         >
           Comprobar resultados
         </button>
         <button 
           className="button"
           type="button"
-          onClick={() => clearSelections()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            clearSelections();
+          }}
         >
           Limpiar
         </button>
