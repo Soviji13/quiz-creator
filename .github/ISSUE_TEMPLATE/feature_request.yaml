@@ -1,0 +1,33 @@
+name: ✨ Quiero proponer una nueva funcionalidad
+description: Sugiere una nueva funcionalidad o una mejora para una existente.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por proponer una nueva idea para Quiz Creator! Antes de abrir la issue, revisa si ya existe una sugerencia similar.
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema o necesidad resuelve?
+      description: Explica el contexto o la necesidad que te ha llevado a pensar en esta funcionalidad.
+      placeholder: Por ejemplo, me gustaría poder...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Describe la funcionalidad que te gustaría ver
+      description: Cuenta de forma clara cómo te imaginas que debería funcionar.
+      placeholder: Describe el comportamiento esperado...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas o ejemplos
+      description: Si has pensado en otras opciones o tienes ejemplos visuales/de sintaxis, compártelos aquí.
+      placeholder: Opcional...
+    validations:
+      required: false

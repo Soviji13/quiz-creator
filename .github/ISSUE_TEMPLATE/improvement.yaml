@@ -1,0 +1,46 @@
+name: ⚡ Mejora de rendimiento o código interno
+description: Propón mejoras de rendimiento, refactorizaciones, limpieza técnica o cobertura de tests.
+title: "[Mejora]: "
+labels: ["improvement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por ayudar a mejorar la calidad y el rendimiento del proyecto! Antes de abrir la issue, comprueba que no haya otra parecida abierta.
+  - type: dropdown
+    id: improvement-type
+    attributes:
+      label: Tipo de mejora
+      description: Selecciona el área principal de la propuesta.
+      options:
+        - Rendimiento
+        - Refactorización / limpieza técnica
+        - Cobertura de tests
+        - Arquitectura
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: ¿Qué se puede mejorar?
+      description: Describe el cuello de botella, la deuda técnica o el área del código que se puede optimizar.
+      placeholder: Explica qué parte del proyecto se ve afectada y por qué...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta o solución sugerida
+      description: Si ya tienes una idea de cómo abordarlo, cuéntanosla aquí.
+      placeholder: Opcional...
+    validations:
+      required: false
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto esperado
+      description: ¿Qué beneficio aportaría este cambio (tiempos de carga, memoria, mantenibilidad, etc.)?
+      placeholder: Opcional...
+    validations:
+      required: false

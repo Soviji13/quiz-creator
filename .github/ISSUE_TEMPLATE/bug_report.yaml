@@ -1,0 +1,39 @@
+name: 🐛 Quiero reportar un bug
+description: Crea un reporte para ayudarnos a mejorar el proyecto.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por tomarte el tiempo de reportar este problema! Antes de abrir la issue, revisa si ya existe una parecida para evitar duplicados.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: ¿Qué ocurrió?
+      description: Describe de forma clara y concisa cuál es el error (comportamiento inesperado, fallo o error al parsear/evaluar un quiz).
+      placeholder: Cuéntanos qué viste...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo
+      description: ¿Cómo podemos volver a generar este error?
+      value: |
+        1. Ir a '...'
+        2. Hacer clic en '...'
+        3. Ver el error
+    validations:
+      required: true
+  - type: textarea
+    id: quiz-example
+    attributes:
+      label: Bloque de quiz de ejemplo
+      description: Si el error ocurre con un quiz concreto, pega aquí el bloque de ejemplo para que podamos reproducirlo fácilmente.
+      placeholder: |
+        ```quiz
+        ...
+        ```
+    validations:
+      required: false
