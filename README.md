@@ -2,7 +2,7 @@
 
 <p align="center">
   <img alt="version" src="https://img.shields.io/badge/dynamic/json?url=https://raw.githubusercontent.com/Soviji13/quiz-creator/main/manifest.json&query=$.version&label=version">
-  <img alt="status" src="https://img.shields.io/github/actions/workflow/status/Soviji13/quiz-creator/lint.yml?branch=main">
+  <img alt="status" src="https://img.shields.io/github/actions/workflow/status/Soviji13/quiz-creator/ci.yml?branch=main">
   <img alt="coverage" src="https://codecov.io/gh/Soviji13/quiz-creator/graph/badge.svg">
   <a href="https://github.com/Soviji13/quiz-creator/commits"><img alt="lastCommit" src="https://img.shields.io/github/last-commit/Soviji13/quiz-creator"></a>
 </p>
@@ -72,7 +72,7 @@ quiz-creator/
 - `pnpm run build`: type-check and build for production
 - `pnpm run lint`: run ESLint checks
 - `pnpm test`: run the unit test suite
-- `pnpm exec vitest run --coverage`: run tests with coverage report
+- `pnpm run test:coverage`: run tests with coverage report
 - `pnpm docs:dev`: run the documentation site locally
 - `pnpm docs:build` / `pnpm docs:preview`: build and preview the documentation site
 
