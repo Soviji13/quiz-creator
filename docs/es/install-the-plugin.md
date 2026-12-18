@@ -13,13 +13,13 @@ Si aún no tienes Obsidian, puedes visitar el [sitio web oficial](https://obsidi
 
 Una vez tengas descargado obsidian:
 
-1. Si nunca has utilizado un plugin comunitario, ve a: `Ajustes` &rarr; `Complementos comunitarios` &rarr; clic en `Salir del modo restirngido`
+1. Si nunca has utilizado un plugin comunitario, ve a: `Ajustes` &rarr; `Complementos comunitarios` &rarr; clic en `Salir del modo restringido`
 
 2. Instala el Plugin BRAT. Puedes hacerlo a través de la [web](https://community.obsidian.md/plugins/obsidian42-brat) o a través del apartado `Complementos comunitarios` &rarr; `Complementos creados por la comunidad` &rarr; clic en `buscar`.
 
 3. Una vez tengas instalado BRAT, accede a sus ajustes a través de `Complementos comunitarios` &rarr; Pulsar sobre los tres puntos a la derecha de BRAT &rarr; `Ajustes` &rarr; 
 
-![!Imagen del paso 3](/images/step3_getting_started.png)
+![Imagen del paso 3](/images/step3_getting_started.png)
 
 4. En ajustes, haz click sobre el + a la derecha de `Beta plugin list`
 

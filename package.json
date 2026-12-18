@@ -1,7 +1,7 @@
 {
   "name": "quiz-creator",
   "version": "1.0.0",
-  "description": "Plugin diseñado para realizar un Quiz de forma simple. Especialmente destinado a exámenes.",
+  "description": "A simple quiz creator, specifically designed for exams",
   "main": "main.js",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
