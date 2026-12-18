@@ -2,40 +2,43 @@ name-template: '$RESOLVED_VERSION'
 tag-template: '$RESOLVED_VERSION'
 categories:
   - title: '🚀 Nuevas funcionalidades'
-    labels:
-      - 'enhancement'
+    semver-increment: minor
+    when:
+      labels:
+        - 'enhancement'
   - title: '✨ Mejoras'
-    labels:
-      - 'improvement'
+    semver-increment: minor
+    when:
+      labels:
+        - 'improvement'
   - title: '🐛 Correcciones'
-    labels:
-      - 'bug'
+    semver-increment: patch
+    when:
+      labels:
+        - 'bug'
   - title: '♻️ Refactorización'
-    labels:
-      - 'refactor'
+    semver-increment: patch
+    when:
+      labels:
+        - 'refactor'
   - title: '📚 Documentación'
-    labels:
-      - 'documentation'
+    semver-increment: patch
+    when:
+      labels:
+        - 'documentation'
   - title: '🧪 Tests'
-    labels:
-      - 'test'
+    semver-increment: patch
+    when:
+      labels:
+        - 'test'
   - title: '🔧 Mantenimiento'
-    labels:
-      - 'chore'
+    semver-increment: patch
+    when:
+      labels:
+        - 'chore'
 change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
 change-title-escapes: '\<*_&'
 version-resolver:
-  minor:
-    labels:
-      - 'enhancement'
-      - 'improvement'
-  patch:
-    labels:
-      - 'bug'
-      - 'refactor'
-      - 'documentation'
-      - 'test'
-      - 'chore'
   default: patch
 template: |
   ## Cambios
