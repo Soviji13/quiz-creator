@@ -30,7 +30,7 @@ function highlightText (text: string, keyWords: string[], currentInput: string) 
       // Si es palabra clave
       if (keySet.has(w.toLowerCase())) {
         return (
-          <span key={i} className={`quiz-creator-keyword-highlight ${!currentInput.toLowerCase().contains(w.toLowerCase()) ? 'red' : ''}`}>
+          <span key={i} className={`quiz-creator-keyword-highlight ${!currentInput.toLowerCase().includes(w.toLowerCase()) ? 'red' : ''}`}>
             {w}
           </span>
         )
@@ -50,6 +50,8 @@ export function OpenEndedAnswerComponent ({ showResults, blockId, updateAnswer, 
         rows={3} 
         placeholder="Inserte su respuesta"
         value={value}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         onChange={(e) => {if (!showResults) updateAnswer(blockId, e.target.value);}}
         disabled={showResults}
       >

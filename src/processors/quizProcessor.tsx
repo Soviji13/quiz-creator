@@ -2,18 +2,21 @@
 
 import type QuizCreatorPlugin from "../main";
 import { MarkdownRenderChild } from "obsidian";
-import { parseQuiz } from "../services/parseQuiz";
+import { createQuizSession } from "../services/createQuizSession";
+import type { QuizStateStorage } from "../services/quizStateStorage";
 import { createRoot } from "react-dom/client";
-import { QuizViewComponent } from "../ui/components/QuizViewComponent"
+import { QuizViewComponent } from "../ui/components/QuizViewComponent";
 
-// Test
-export function registerQuizProcessor (plugin: QuizCreatorPlugin) {
+export function registerQuizProcessor (
+  plugin: QuizCreatorPlugin,
+  stateStorage: QuizStateStorage
+) {
   plugin.registerMarkdownCodeBlockProcessor ("quiz", (source, el, ctx) => {
 
-    const quizQuestions = parseQuiz(source);
+    const session = createQuizSession(source, ctx.sourcePath, stateStorage);
 
     const root = createRoot(el);
-    root.render(<QuizViewComponent quizQuestions={quizQuestions} />)
+    root.render(<QuizViewComponent session={session} />);
 
     // Desmontar react
     const child = new MarkdownRenderChild(el);

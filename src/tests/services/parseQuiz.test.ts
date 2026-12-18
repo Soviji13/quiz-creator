@@ -392,6 +392,63 @@ describe("identificadores generados", () => {
 
     expect(result[0]?.correctAnswer.id).toBeTruthy();
   });
+
+  it("debe generar exactamente los mismos ids deterministas al re-parsear el mismo contenido", () => {
+    const input = `
+# Pregunta tipo test
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta de desarrollo
+> Respuesta con *keyword*
+`;
+    const firstParse = parseQuiz(input) as [ChoiceQuestionBlock, OpenEndedBlock];
+    const secondParse = parseQuiz(input) as [ChoiceQuestionBlock, OpenEndedBlock];
+
+    expect(firstParse[0].id).toBe(secondParse[0].id);
+    expect(firstParse[0].choices.map((c) => c.id)).toEqual(secondParse[0].choices.map((c) => c.id));
+    expect(firstParse[1].id).toBe(secondParse[1].id);
+    expect(firstParse[1].correctAnswer.id).toBe(secondParse[1].correctAnswer.id);
+  });
+
+  it("debe conservar los ids de las preguntas intactas cuando se edita otra pregunta del bloque", () => {
+    const beforeEdit = `
+# Pregunta 1
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta 2 con errata
+> Respuesta
+`;
+    const afterEdit = `
+# Pregunta 1
+[x] Correcta
+[] Incorrecta
+---
+# Pregunta 2 corregida
+> Respuesta
+`;
+    const parsedBefore = parseQuiz(beforeEdit) as [ChoiceQuestionBlock, OpenEndedBlock];
+    const parsedAfter = parseQuiz(afterEdit) as [ChoiceQuestionBlock, OpenEndedBlock];
+
+    expect(parsedAfter[0].id).toBe(parsedBefore[0].id);
+    expect(parsedAfter[0].choices.map((c) => c.id)).toEqual(parsedBefore[0].choices.map((c) => c.id));
+    expect(parsedAfter[1].id).not.toBe(parsedBefore[1].id);
+  });
+
+  it("debe asignar ids distintos si una misma pregunta aparece repetida dos veces en el mismo bloque", () => {
+    const input = `
+# Pregunta repetida
+[x] Opción A
+---
+# Pregunta repetida
+[x] Opción A
+`;
+    const result = parseQuiz(input) as [ChoiceQuestionBlock, ChoiceQuestionBlock];
+
+    expect(result[0].id).not.toBe(result[1].id);
+    expect(result[0].choices[0]?.id).not.toBe(result[1].choices[0]?.id);
+  });
 });
 
 describe("casos mixtos y ambiguos", () => {
