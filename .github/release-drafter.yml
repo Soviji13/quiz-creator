@@ -1,0 +1,43 @@
+name-template: '$RESOLVED_VERSION'
+tag-template: '$RESOLVED_VERSION'
+categories:
+  - title: '🚀 Nuevas funcionalidades'
+    labels:
+      - 'enhancement'
+  - title: '✨ Mejoras'
+    labels:
+      - 'improvement'
+  - title: '🐛 Correcciones'
+    labels:
+      - 'bug'
+  - title: '♻️ Refactorización'
+    labels:
+      - 'refactor'
+  - title: '📚 Documentación'
+    labels:
+      - 'documentation'
+  - title: '🧪 Tests'
+    labels:
+      - 'test'
+  - title: '🔧 Mantenimiento'
+    labels:
+      - 'chore'
+change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-title-escapes: '\<*_&'
+version-resolver:
+  minor:
+    labels:
+      - 'enhancement'
+      - 'improvement'
+  patch:
+    labels:
+      - 'bug'
+      - 'refactor'
+      - 'documentation'
+      - 'test'
+      - 'chore'
+  default: patch
+template: |
+  ## Cambios
+
+  $CHANGES
