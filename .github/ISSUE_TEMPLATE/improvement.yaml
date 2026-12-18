@@ -1,46 +1,46 @@
-name: ⚡ Mejora de rendimiento o código interno
-description: Propón mejoras de rendimiento, refactorizaciones, limpieza técnica o cobertura de tests.
-title: "[Mejora]: "
+name: ⚡ Performance or internal code improvement
+description: Propose performance optimizations, refactors, technical cleanup, or test coverage improvements.
+title: "[Improvement]: "
 labels: ["improvement"]
 body:
   - type: markdown
     attributes:
       value: |
-        ¡Gracias por ayudar a mejorar la calidad y el rendimiento del proyecto! Antes de abrir la issue, comprueba que no haya otra parecida abierta.
+        Thank you for helping improve the quality and performance of the project! Before opening a new issue, please check existing ones to avoid duplicates.
   - type: dropdown
     id: improvement-type
     attributes:
-      label: Tipo de mejora
-      description: Selecciona el área principal de la propuesta.
+      label: Type of improvement
+      description: Select the main area of your proposal.
       options:
-        - Rendimiento
-        - Refactorización / limpieza técnica
-        - Cobertura de tests
-        - Arquitectura
-        - Otro
+        - Performance
+        - Refactor / technical cleanup
+        - Test coverage
+        - Architecture
+        - Other
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: ¿Qué se puede mejorar?
-      description: Describe el cuello de botella, la deuda técnica o el área del código que se puede optimizar.
-      placeholder: Explica qué parte del proyecto se ve afectada y por qué...
+      label: What can be improved?
+      description: Describe the bottleneck, technical debt, or area of the codebase that can be improved.
+      placeholder: Explain which part of the project is affected and why...
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Propuesta o solución sugerida
-      description: Si ya tienes una idea de cómo abordarlo, cuéntanosla aquí.
-      placeholder: Opcional...
+      label: Suggested approach
+      description: If you already have an idea on how to tackle this, share it here.
+      placeholder: Optional...
     validations:
       required: false
   - type: textarea
     id: impact
     attributes:
-      label: Impacto esperado
-      description: ¿Qué beneficio aportaría este cambio (tiempos de carga, memoria, mantenibilidad, etc.)?
-      placeholder: Opcional...
+      label: Expected impact
+      description: What benefit would this change bring (load time, memory usage, maintainability, etc.)?
+      placeholder: Optional...
     validations:
       required: false

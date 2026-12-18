@@ -1,33 +1,33 @@
-name: ✨ Quiero proponer una nueva funcionalidad
-description: Sugiere una nueva funcionalidad o una mejora para una existente.
+name: ✨ Request a new feature
+description: Suggest a new feature or an enhancement to an existing one.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        ¡Gracias por proponer una nueva idea para Quiz Creator! Antes de abrir la issue, revisa si ya existe una sugerencia similar.
+        Thank you for suggesting a new idea for Quiz Creator! Before opening a new issue, please search existing ones to avoid duplicates.
   - type: textarea
     id: problem
     attributes:
-      label: ¿Qué problema o necesidad resuelve?
-      description: Explica el contexto o la necesidad que te ha llevado a pensar en esta funcionalidad.
-      placeholder: Por ejemplo, me gustaría poder...
+      label: What problem or need does this solve?
+      description: Explain the context or motivation behind this feature request.
+      placeholder: For example, I would like to be able to...
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Describe la funcionalidad que te gustaría ver
-      description: Cuenta de forma clara cómo te imaginas que debería funcionar.
-      placeholder: Describe el comportamiento esperado...
+      label: Describe the feature you would like to see
+      description: Clearly describe how you envision this feature working.
+      placeholder: Describe the expected behavior...
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternativas o ejemplos
-      description: Si has pensado en otras opciones o tienes ejemplos visuales/de sintaxis, compártelos aquí.
-      placeholder: Opcional...
+      label: Alternatives or examples
+      description: If you have considered other options or have visual/syntax examples, share them here.
+      placeholder: Optional...
     validations:
       required: false

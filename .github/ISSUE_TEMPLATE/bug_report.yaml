@@ -1,36 +1,36 @@
-name: 🐛 Quiero reportar un bug
-description: Crea un reporte para ayudarnos a mejorar el proyecto.
+name: 🐛 Report a bug
+description: Create a report to help us improve the project.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        ¡Gracias por tomarte el tiempo de reportar este problema! Antes de abrir la issue, revisa si ya existe una parecida para evitar duplicados.
+        Thank you for taking the time to report this issue! Before opening a new issue, please search existing ones to avoid duplicates.
   - type: textarea
     id: what-happened
     attributes:
-      label: ¿Qué ocurrió?
-      description: Describe de forma clara y concisa cuál es el error (comportamiento inesperado, fallo o error al parsear/evaluar un quiz).
-      placeholder: Cuéntanos qué viste...
+      label: What happened?
+      description: Provide a clear and concise description of the bug (unexpected behavior, crash, or quiz parsing/evaluation error).
+      placeholder: Tell us what you saw...
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Pasos para reproducirlo
-      description: ¿Cómo podemos volver a generar este error?
+      label: Steps to reproduce
+      description: How can we reproduce this issue?
       value: |
-        1. Ir a '...'
-        2. Hacer clic en '...'
-        3. Ver el error
+        1. Go to '...'
+        2. Click on '...'
+        3. See error
     validations:
       required: true
   - type: textarea
     id: quiz-example
     attributes:
-      label: Bloque de quiz de ejemplo
-      description: Si el error ocurre con un quiz concreto, pega aquí el bloque de ejemplo para que podamos reproducirlo fácilmente.
+      label: Example quiz block
+      description: If the issue happens with a specific quiz, paste an example block here so we can easily reproduce it.
       placeholder: |
         ```quiz
         ...
