@@ -12,6 +12,14 @@ Use [GitHub Issues](https://github.com/Soviji13/quiz-creator/issues) for:
 
 Before opening a new issue, please search existing issues to avoid duplicates.
 
+## Discussions
+
+Use [GitHub Discussions](https://github.com/Soviji13/quiz-creator/discussions) for:
+
+- **Questions and help**: Ask how to use the plugin, configure quiz blocks, or troubleshoot setup issues.
+- **Ideas and feedback**: Share early ideas, gather feedback, or talk through potential features before opening an issue.
+- **General conversation**: Discuss anything related to **Quiz Creator** that does not require a tracked issue.
+
 ## Branch naming
 
 Every branch must follow this format, using the same tag prefix as our Conventional Commits:
