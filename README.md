@@ -32,6 +32,11 @@ https://github.com/user-attachments/assets/87d9af53-7234-40f5-8343-417ef34b0fef
 Full installation guide, syntax reference, and examples are available at:
 https://soviji13.github.io/quiz-creator/
 
+Quick links to the main guides in this repository:
+
+- [Install the plugin](./docs/install-the-plugin.md)
+- [Create your first quiz](./docs/create-your-first-quiz.md)
+
 ## Technologies used
 
 | Technology | Role |
