@@ -19,14 +19,14 @@ Una vez tengas descargado obsidian:
 
 3. Una vez tengas instalado BRAT, accede a sus ajustes a través de `Complementos comunitarios` &rarr; Pulsar sobre los tres puntos a la derecha de BRAT &rarr; `Ajustes` &rarr; 
 
-![Imagen del paso 3](/images/step3_getting_started.png)
+![Imagen del paso 3](../images/step3_getting_started.png)
 
 4. En ajustes, haz click sobre el + a la derecha de `Beta plugin list`
 
-![Imagen del paso 4](/images/step4_getting_started.png)
+![Imagen del paso 4](../images/step4_getting_started.png)
 
 5. Pega `https://github.com/Soviji13/quiz-creator` en el input que sale, espera un momento hasta que se ponga el borde verde y pulsa sobre `Add Plugin`. No toques nada más.
 
-![Imagen del paso 5](/images/step5_getting_started.png)
+![Imagen del paso 5](../images/step5_getting_started.png)
 
 ¡Listo! Ya tienes el plugin instalado.
