@@ -5,6 +5,7 @@ export default defineConfig({
   title: "Quiz Creator",
   description: "Interactive Quiz Parser for Obsidian",
   base: "/quiz-creator/",
+  srcExclude: ['internal/**'],
 
   locales: {
     root: {
