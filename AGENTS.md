@@ -1,269 +1,192 @@
-# Obsidian community plugin
+# Quiz Creator — Agent Guidelines
 
-## Project overview
+## 1. Application concept
 
-- Target: Obsidian Community Plugin (TypeScript → bundled JavaScript).
-- Entry point: `src/main.ts` compiled to `main.js` and loaded by Obsidian.
-- Required release artifacts: `main.js`, `manifest.json`, and optional `styles.css`.
+**Quiz Creator** is an Obsidian community plugin built with TypeScript and React, designed for **active recall** and exam preparation. It intercepts fenced `quiz` code blocks in Markdown notes and transforms them into interactive quizzes directly inside Obsidian, featuring:
 
-## Environment & tooling
+- **Multiple-choice questions** (single-select and multi-select).
+- **Open-ended questions** with case-insensitive keyword detection and highlighting.
+- **Mixed quiz blocks** combining both question types.
+- **Automatic evaluation**, instant visual feedback, collapsible explanations, and a **score summary**.
 
-- Node.js: use current LTS (Node 18+ recommended).
-- **Package manager: pnpm** (required for this project - `pnpm-lock.yaml` and `pnpm-workspace.yaml` pin dependency resolution; the `packageManager` field in `package.json` pins the exact pnpm version). Originally scaffolded from the official sample plugin, which uses npm, but migrated to pnpm for its stricter `node_modules` layout (fewer phantom-dependency bugs) and its build-script approval gate (`pnpm approve-builds` / `pnpm-workspace.yaml`'s `allowBuilds`), which blocks a dependency from running an install/postinstall script unless explicitly allow-listed.
-- **Bundler: esbuild** (required for this sample - `esbuild.config.mjs` and build scripts depend on it). Alternative bundlers like Rollup or webpack are acceptable for other projects if they bundle all external dependencies into `main.js`.
-- Types: `obsidian` type definitions.
+Technical summary:
 
-**Note**: This project has specific technical dependencies on pnpm and esbuild. If you're creating a plugin from scratch, you can choose different tools, but you'll need to replace the build configuration accordingly.
+- **Entry point**: `src/main.ts` compiled to `main.js`, loaded by Obsidian.
+- **Stylesheet entry point**: `src/styles/index.css` bundled to `styles.css`.
+- **Required release artifacts**: `main.js`, `manifest.json`, and `styles.css`.
+- **Platform support**: Desktop and mobile (`"isDesktopOnly": false` in `manifest.json`).
 
-### Install
+## 2. Architecture & bilingual documentation
 
-```bash
-pnpm install
-```
+### Where to view the architecture
 
-### Dev (watch)
+The single source of truth for how **Quiz Creator** is structured, its separation of concerns, data flow, and architecture diagrams is `docs/internal/architecture.md`.
 
-```bash
-pnpm run dev
-```
+Agents must always use the English `.md` documentation files as their sole source of truth. Spanish documentation exists solely for user comprehension.
 
-### Production build
+### Absolute English ↔ Spanish parity in `docs/`
 
-```bash
-pnpm run build
-```
+Everything under `docs/` — **both public documentation and internal documentation** — must maintain **absolute coherence** between its English and Spanish versions:
 
-## Linting
+- **Public documentation**: `docs/` ↔ `docs/es/`
+- **Internal documentation**: `docs/internal/` ↔ `docs/internal/es/`
 
-- ESLint is preconfigured with `eslint-plugin-obsidianmd` for Obsidian-specific rules.
-- Run `pnpm run lint` to lint the project.
-- A GitHub Action automatically lints every commit on all branches.
+Whenever you add, modify, or remove content, sections, examples, or diagrams in one language, you **must** update its counterpart in the other language in the same change so both versions stay 100% aligned.
 
-## File & folder conventions
+## 3. Mandatory agent workflow
 
-- **Organize code into multiple files**: Split functionality across separate modules rather than putting everything in `main.ts`.
-- Source lives in `src/`. Keep `main.ts` small and focused on plugin lifecycle (loading, unloading, registering commands).
-- **Example file structure**:
-    ```
-    src/
-      main.ts           # Plugin entry point, lifecycle management
-      settings.ts       # Settings interface and defaults
-      commands/         # Command implementations
-        command1.ts
-        command2.ts
-      ui/              # UI components, modals, views
-        modal.ts
-        view.ts
-      utils/           # Utility functions, helpers
-        helpers.ts
-        constants.ts
-      types.ts         # TypeScript interfaces and types
-    ```
-- **Do not commit build artifacts**: Never commit `node_modules/`, `main.js`, or other generated files to version control.
-- Keep the plugin small. Avoid large dependencies. Prefer browser-compatible packages.
-- Generated output should be placed at the plugin root or `dist/` depending on your build setup. Release artifacts must end up at the top level of the plugin folder in the vault (`main.js`, `manifest.json`, `styles.css`).
+1. **Always follow `CONTRIBUTING.md`**:
+   - Read `CONTRIBUTING.md` before starting any task.
+   - Follow its rules for GitHub Issues, branch naming (`<type>/<issue-number>-<short-description>`), Conventional Commits (`<type>: <short title>` with `Closes #<issue-number>` in the footer), local verification commands, and the pull request description template.
 
-## Manifest rules (`manifest.json`)
+2. **Always check the architecture and diagrams first**:
+   - Whenever asked to implement a new feature or fix a bug, always inspect `docs/internal/architecture.md` (and its diagrams) first to understand how the application is composed, how data flows across layers, and where the change belongs.
 
-- Must include (non-exhaustive):
-    - `id` (plugin ID; for local dev it should match the folder name)
-    - `name`
-    - `version` (Semantic Versioning `x.y.z`)
-    - `minAppVersion`
-    - `description`
-    - `isDesktopOnly` (boolean)
-    - Optional: `author`, `authorUrl`, `fundingUrl` (string or map)
-- Never change `id` after release. Treat it as stable API.
-- Keep `minAppVersion` accurate when using newer APIs.
-- Canonical requirements are coded here: https://github.com/obsidianmd/obsidian-releases/blob/master/.github/workflows/validate-plugin-entry.yml
+3. **Research and explain before taking any action**:
+   - Before writing code or modifying files, always:
+     - Research the available options and trade-offs.
+     - Check how real-world Obsidian community plugins solve that functionality.
+     - Investigate relevant best practices (Obsidian API guidelines, TypeScript, React, testing).
+     - Explain to Sofía how the plugin's flows and/or structures would be updated, **pointing out only what would be modified**.
 
-## Testing
+4. **Communicate in Spanish**:
+   - Even though repository guidelines and code are written in English, **always communicate with Sofía in Spanish**.
 
-- Manual install for testing: copy `main.js`, `manifest.json`, `styles.css` (if any) to:
-    ```
-    <Vault>/.obsidian/plugins/<plugin-id>/
-    ```
+5. **Implement incrementally, one script/file at a time**:
+   - Do **not** implement all scripts or files at once.
+   - Implement changes **step by step, one file/script at a time**, let Sofía review each one, and only move on to the next after she approves; if something needs changes, fix the current file before proceeding.
+
+## 4. Environment, tooling & development commands
+
+- **Node.js**: Current LTS (Node 18+ recommended).
+- **Package manager: `pnpm`** (required — `pnpm-lock.yaml` and `pnpm-workspace.yaml` pin dependency resolution, and `packageManager` in `package.json` pins the exact pnpm version). `pnpm` enforces a strict `node_modules` layout and blocks dependency install/postinstall scripts unless explicitly allow-listed in `pnpm-workspace.yaml` (`allowBuilds`).
+- **Bundler: `esbuild`** (`esbuild.config.mjs` compiles `src/main.ts` → `main.js` and `src/styles/index.css` → `styles.css`).
+- **Types & testing**: `obsidian` type definitions, TypeScript, React, and Vitest (`@vitest/coverage-v8`).
+- **Documentation site**: VitePress (`docs/`).
+
+### Common commands
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm install` | Install dependencies |
+| `pnpm run dev` | Watch mode: compile `main.js` and `styles.css` with inline sourcemaps |
+| `pnpm run build` | Type-check (`tsc -noEmit -skipLibCheck`) and build minified production bundles |
+| `pnpm run lint` | Run ESLint with `eslint-plugin-obsidianmd` across the repository |
+| `pnpm test` | Run the Vitest unit test suite once |
+| `pnpm run test:watch` | Run Vitest in watch mode |
+| `pnpm run test:coverage` | Run Vitest with V8 coverage reporting |
+| `pnpm docs:dev` | Start the local VitePress documentation server |
+| `pnpm docs:build` | Build the static VitePress documentation site |
+| `pnpm docs:preview` | Preview the built VitePress documentation site |
+
+### Linting
+
+- ESLint is configured with `eslint-plugin-obsidianmd` to enforce Obsidian-specific rules.
+- Always run `pnpm run lint`, `pnpm test`, and `pnpm run build` locally before pushing.
+- CI automatically lints, tests, and builds every push and pull request.
+
+## 5. File & folder conventions
+
+- Refer to `docs/internal/architecture.md` as the source of truth for the real project layout and layer boundaries:
+  - **Obsidian boundary** (`src/main.ts`, `src/processors/`): the only layer coupled to the Obsidian API.
+  - **Domain services** (`src/services/`, `src/types/`, `src/utils/`): pure TypeScript modules with no Obsidian or DOM dependencies, unit-tested with Vitest.
+  - **UI layer** (`src/ui/`, `src/styles/`): React components, hooks, and modular CSS.
+- **Keep `src/main.ts` minimal**: Focus only on plugin lifecycle (`onload`, `onunload`, registering processors/commands). Delegate feature logic to dedicated modules.
+- **Split large files**: If a file grows beyond ~200–300 lines, consider splitting it into focused modules with clear single responsibilities.
+- **Do not commit build artifacts**: Never commit `node_modules/`, `main.js`, `styles.css`, coverage reports, or VitePress build output.
+- Keep the plugin lightweight. Avoid large dependencies and prefer browser-compatible packages.
+
+## 6. Obsidian plugin guidelines
+
+### Manifest rules (`manifest.json`)
+
+- Must include:
+  - `id` (plugin ID; must match the folder name for local dev; **never change `id` after release**)
+  - `name`
+  - `version` (Semantic Versioning `x.y.z`)
+  - `minAppVersion` (keep accurate when adopting newer Obsidian APIs)
+  - `description`
+  - `isDesktopOnly` (boolean; currently `false`)
+  - Optional: `author`, `authorUrl`, `fundingUrl`
+- Canonical validation rules: https://github.com/obsidianmd/obsidian-releases/blob/master/.github/workflows/validate-plugin-entry.yml
+
+### Testing & manual verification
+
+- Run automated unit tests with `pnpm test` (and `pnpm run test:coverage` when checking coverage).
+- For manual testing inside Obsidian, copy `main.js`, `manifest.json`, and `styles.css` to:
+  ```text
+  <Vault>/.obsidian/plugins/quiz-creator/
+  ```
 - Reload Obsidian and enable the plugin in **Settings → Community plugins**.
 
-## Commands & settings
+### Commands & settings
 
-- Any user-facing commands should be added via `this.addCommand(...)`.
-- If the plugin has configuration, provide a settings tab and sensible defaults.
-- Persist settings using `this.loadData()` / `this.saveData()`.
-- Use stable command IDs; avoid renaming once released.
+- Register any user-facing commands via `this.addCommand(...)` with stable command IDs (never rename once released).
+- If plugin settings are added, provide a settings tab, sensible defaults, and validation, persisting data with `this.loadData()` / `this.saveData()`.
 
-## Versioning & releases
+### Versioning & releases
 
-- Bump `version` in `manifest.json` (SemVer) and update `versions.json` to map plugin version → minimum app version.
-- Create a GitHub release whose tag exactly matches `manifest.json`'s `version`. Do not use a leading `v`.
-- Attach `manifest.json`, `main.js`, and `styles.css` (if present) to the release as individual assets.
-- After the initial release, follow the process to add/update your plugin in the community catalog as required.
+- Bump `version` in `manifest.json` (SemVer) and update `versions.json` to map plugin version → minimum app version (`pnpm run version`).
+- GitHub release tags must exactly match `manifest.json`'s `version` without a leading `v`.
+- Attach `manifest.json`, `main.js`, and `styles.css` as individual release assets.
 
-## Security, privacy, and compliance
+### Security, privacy, and compliance
 
-Follow Obsidian's **Developer Policies** and **Plugin Guidelines**. In particular:
+Follow Obsidian's **Developer Policies** and **Plugin Guidelines**:
 
-- Default to local/offline operation. Only make network requests when essential to the feature.
-- No hidden telemetry. If you collect optional analytics or call third-party services, require explicit opt-in and document clearly in `README.md` and in settings.
-- Never execute remote code, fetch and eval scripts, or auto-update plugin code outside of normal releases.
-- Minimize scope: read/write only what's necessary inside the vault. Do not access files outside the vault.
-- Clearly disclose any external services used, data sent, and risks.
-- Respect user privacy. Do not collect vault contents, filenames, or personal information unless absolutely necessary and explicitly consented.
+- Default to local/offline operation. Only make network requests when essential to a feature.
+- No hidden telemetry. Any optional analytics or third-party service requires explicit opt-in and clear disclosure in `README.md` and settings.
+- Never execute remote code, fetch and eval scripts, or auto-update plugin code outside normal releases.
+- Minimize scope: read/write only what is necessary inside the vault; never access files outside the vault.
+- Respect user privacy: never collect or transmit vault contents, filenames, or personal data without explicit consent.
 - Avoid deceptive patterns, ads, or spammy notifications.
-- Register and clean up all DOM, app, and interval listeners using the provided `register*` helpers so the plugin unloads safely.
+- Register and clean up all DOM, app, interval, and render listeners using Obsidian's `this.register*` helpers (and `MarkdownRenderChild` for code block processors) so the plugin unloads cleanly without leaks.
 
-## UX & copy guidelines (for UI text, commands, settings)
+### UX & copy guidelines
 
 - Prefer sentence case for headings, buttons, and titles.
 - Use clear, action-oriented imperatives in step-by-step copy.
-- Use **bold** to indicate literal UI labels. Prefer "select" for interactions.
+- Use **bold** for literal UI labels and prefer "select" for interactions.
 - Use arrow notation for navigation: **Settings → Community plugins**.
 - Keep in-app strings short, consistent, and free of jargon.
 
-## Performance
+### Performance
 
-- Keep startup light. Defer heavy work until needed.
-- Avoid long-running tasks during `onload`; use lazy initialization.
+- Keep startup light (`onload`); defer heavy work until needed.
 - Batch disk access and avoid excessive vault scans.
-- Debounce/throttle expensive operations in response to file system events.
+- Debounce/throttle expensive operations triggered by file system events.
 
-## Coding conventions
+### Coding conventions & mobile
 
-- TypeScript with `"strict": true` preferred.
-- **Keep `main.ts` minimal**: Focus only on plugin lifecycle (onload, onunload, addCommand calls). Delegate all feature logic to separate modules.
-- **Split large files**: If any file exceeds ~200-300 lines, consider breaking it into smaller, focused modules.
-- **Use clear module boundaries**: Each file should have a single, well-defined responsibility.
-- Bundle everything into `main.js` (no unbundled runtime deps).
-- Avoid Node/Electron APIs if you want mobile compatibility; set `isDesktopOnly` accordingly.
-- Prefer `async/await` over promise chains; handle errors gracefully.
+- Use strict TypeScript (`"strict": true`) and prefer `async/await` over raw promise chains, handling errors gracefully.
+- Bundle everything into `main.js` (no unbundled runtime dependencies).
+- Avoid Node/Electron-only APIs to keep mobile compatibility (`"isDesktopOnly": false`).
+- Avoid large in-memory structures to stay within mobile memory constraints.
 
-## Mobile
-
-- Where feasible, test on iOS and Android.
-- Don't assume desktop-only behavior unless `isDesktopOnly` is `true`.
-- Avoid large in-memory structures; be mindful of memory and storage constraints.
-
-## Agent do/don't
+### Agent do / don't
 
 **Do**
 
-- Add commands with stable IDs (don't rename once released).
-- Provide defaults and validation in settings.
-- Write idempotent code paths so reload/unload doesn't leak listeners or intervals.
-- Use `this.register*` helpers for everything that needs cleanup.
+- Consult `CONTRIBUTING.md` and `docs/internal/architecture.md` before planning or coding.
+- Research real-world Obsidian plugin patterns and explain only what will be modified before acting.
+- Communicate in Spanish and implement one file/script at a time for review.
+- Keep `docs/` (public and internal) strictly synchronized between English and Spanish.
+- Use `this.register*` helpers and `MarkdownRenderChild` cleanup so reload/unload never leaks resources.
 
 **Don't**
 
-- Introduce network calls without an obvious user-facing reason and documentation.
-- Ship features that require cloud services without clear disclosure and explicit opt-in.
-- Store or transmit vault contents unless essential and consented.
+- Implement multiple scripts at once without Sofía's step-by-step review.
+- Leave English and Spanish docs out of sync under `docs/`.
+- Introduce network calls or cloud dependencies without explicit user-facing justification, opt-in, and documentation.
+- Commit generated build artifacts (`main.js`, `styles.css`, `node_modules/`).
 
-## Common tasks
+## 7. Troubleshooting & references
 
-### Organize code across multiple files
-
-**main.ts** (minimal, lifecycle only):
-
-```ts
-import { Plugin } from 'obsidian';
-import { MySettings, DEFAULT_SETTINGS } from './settings';
-import { registerCommands } from './commands';
-
-export default class MyPlugin extends Plugin {
-	settings!: MySettings;
-
-	async onload() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MySettings>,
-		);
-		registerCommands(this);
-	}
-}
-```
-
-**settings.ts**:
-
-```ts
-export interface MySettings {
-	enabled: boolean;
-	apiKey: string;
-}
-
-export const DEFAULT_SETTINGS: MySettings = {
-	enabled: true,
-	apiKey: '',
-};
-```
-
-**commands/index.ts**:
-
-```ts
-import { Plugin } from 'obsidian';
-import { doSomething } from './my-command';
-
-export function registerCommands(plugin: Plugin) {
-	plugin.addCommand({
-		id: 'do-something',
-		name: 'Do something',
-		callback: () => doSomething(plugin),
-	});
-}
-```
-
-### Add a command
-
-```ts
-this.addCommand({
-	id: 'your-command-id',
-	name: 'Do the thing',
-	callback: () => this.doTheThing(),
-});
-```
-
-### Persist settings
-
-```ts
-interface MySettings { enabled: boolean }
-const DEFAULT_SETTINGS: MySettings = { enabled: true };
-
-async onload() {
-  this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<MySettings>);
-  await this.saveData(this.settings);
-}
-```
-
-### Register listeners safely
-
-```ts
-this.registerEvent(
-	this.app.workspace.on('file-open', (f) => {
-		/* ... */
-	}),
-);
-this.registerDomEvent(activeWindow, 'resize', () => {
-	/* ... */
-});
-this.registerInterval(
-	window.setInterval(() => {
-		/* ... */
-	}, 1000),
-);
-```
-
-## Troubleshooting
-
-- Plugin doesn't load after build: ensure `main.js` and `manifest.json` are at the top level of the plugin folder under `<Vault>/.obsidian/plugins/<plugin-id>/`.
-- Build issues: if `main.js` is missing, run `pnpm run build` or `pnpm run dev` to compile your TypeScript source code.
-- Commands not appearing: verify `addCommand` runs after `onload` and IDs are unique.
-- Settings not persisting: ensure `loadData`/`saveData` are awaited and you re-render the UI after changes.
-- Mobile-only issues: confirm you're not using desktop-only APIs; check `isDesktopOnly` and adjust.
-
-## References
-
-- Obsidian sample plugin: https://github.com/obsidianmd/obsidian-sample-plugin
-- API documentation: https://docs.obsidian.md
-- Developer policies: https://docs.obsidian.md/Developer+policies
-- Plugin guidelines: https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines
-- Style guide: https://help.obsidian.md/style-guide
+- **Plugin doesn't load**: verify `main.js`, `manifest.json`, and `styles.css` are at the top level of `<Vault>/.obsidian/plugins/quiz-creator/`.
+- **Missing bundle**: run `pnpm run build` or `pnpm run dev`.
+- **Mobile issues**: confirm no desktop-only Node/Electron APIs were introduced.
+- **References**:
+  - Obsidian API documentation: https://docs.obsidian.md
+  - Developer policies: https://docs.obsidian.md/Developer+policies
+  - Plugin guidelines: https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines
+  - Obsidian style guide: https://help.obsidian.md/style-guide
