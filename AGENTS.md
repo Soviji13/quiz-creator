@@ -20,10 +20,9 @@ Technical summary:
 
 ### Where to view the architecture
 
-The single source of truth for how **Quiz Creator** is structured, its separation of concerns, data flow, and architecture diagrams is:
+The single source of truth for how **Quiz Creator** is structured, its separation of concerns, data flow, and architecture diagrams is `docs/internal/architecture.md`.
 
-- English: `docs/internal/architecture.md`
-- Spanish: `docs/internal/es/architecture.md`
+Agents must always use the English `.md` documentation files as their sole source of truth. Spanish documentation exists solely for user comprehension.
 
 ### Absolute English ↔ Spanish parity in `docs/`
 
