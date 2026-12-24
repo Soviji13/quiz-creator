@@ -57,9 +57,11 @@ quiz-creator/
 │   ├── install-the-plugin.md
 │   ├── create-your-first-quiz.md
 │   ├── es/                            # Spanish documentation pages
-│   ├── public/images/                 # Documentation screenshots
+│   ├── images/                        # Documentation screenshots
 │   └── internal/
-│       └── architecture.md            # This technical architecture guide
+│       ├── architecture.md            # This technical architecture guide
+│       └── es/
+│           └── architecture.md        # Spanish translation of this guide
 └── .github/workflows/                 # CI/CD and repository automation
     ├── ci.yml                         # Lint, tests with coverage (Codecov), and build
     ├── deploy-docs.yml                # Builds and deploys VitePress docs to GitHub Pages
