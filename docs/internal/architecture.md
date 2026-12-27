@@ -54,7 +54,9 @@ quiz-creator/
 ├── docs/                              # VitePress documentation site
 │   ├── .vitepress/config.ts           # VitePress configuration (EN & ES locales)
 │   ├── index.md                       # English documentation pages
-│   ├── install-the-plugin.md
+│   ├── installation/
+│   │   ├── brat.md                    # Recommended installation via BRAT
+│   │   └── manual.md                  # Manual installation from source code
 │   ├── create-your-first-quiz.md
 │   ├── es/                            # Spanish documentation pages
 │   ├── images/                        # Documentation screenshots

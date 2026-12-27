@@ -8,7 +8,7 @@ En este apartado aprenderás a:
 Para saber los conceptos básicos, vamos a realizar un Quiz de cultura general para ver cuánto sabemos. Abre una nota de obsidian cualquiera, ¡que vamos a empezar!
 
 > [!important] Importante
-> Antes debes instalarte el plugin. Hay un [apartado](./install-the-plugin.md) específico para ello
+> Antes debes instalarte el plugin. Hay un [apartado](./installation/brat.md) específico para ello.
 
 ## Índice
 
