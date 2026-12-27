@@ -3,7 +3,6 @@
 import { ChoiceAnswer, OpenEndedAnswer } from "../types/answers";
 import { ChoiceQuestionBlock, OpenEndedBlock } from "../types/questions";
 import { QuizQuestion } from "../types/quiz";
-import { generateDeterministicHash } from "../utils/hash";
 import { escapeRegex } from "../utils/regex";
 
 /**
@@ -40,8 +39,7 @@ const KEYWORD_INDICATOR = '*';
 /* Función principal */
 export function parseQuiz (input: string): QuizQuestion[] {
 
-  const output: QuizQuestion[] = [];
-  const questionOccurrences = new Map<string, number>();
+  let output: QuizQuestion[] = [];
 
   input = input.trim();
   if (!input) return output;
@@ -98,9 +96,9 @@ export function parseQuiz (input: string): QuizQuestion[] {
 
     // Construimos la pregunta
     if (gotExplanation && gotQuestion) {
-      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, questionOccurrences, explanation);
+      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, explanation);
     } else if (gotQuestion) {
-      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question, questionOccurrences);
+      addToQuiz (isOpenEnded, isChoice, openEndedAnswer, choiceAnswers, output, question);
     }
   }
 
@@ -147,7 +145,7 @@ const createChoice = (input: RegExpMatchArray | null) => {
 
   if (input[2]) {
     const choice: ChoiceAnswer = {
-      id: "",
+      id: crypto.randomUUID(),
       correct: input[1] ? true : false,
       text: input[2]
     };
@@ -176,7 +174,7 @@ const createOpenEndedAnswer = (input: string) => {
 
   if (openEndedText) {
     const answer: OpenEndedAnswer = {
-      id: "",
+      id: crypto.randomUUID(),
       answer: openEndedText,
       keyWords: keyWords
     };
@@ -187,18 +185,6 @@ const createOpenEndedAnswer = (input: string) => {
 
 
 
-/* Función auxiliar para obtener la clave única determinista de cada pregunta */
-function buildQuestionContentKey(
-  type: "choice" | "open-ended",
-  question: string,
-  questionOccurrences: Map<string, number>
-): string {
-  const baseKey = `${type}::${question}`;
-  const occurrence = questionOccurrences.get(baseKey) ?? 0;
-  questionOccurrences.set(baseKey, occurrence + 1);
-  return `${baseKey}::${occurrence}`;
-}
-
 /* Función auxiliar para añadir una pregunta del tipo que sea al quiz */
 function addToQuiz (
   isOpenEnded: boolean, 
@@ -207,22 +193,15 @@ function addToQuiz (
   choiceAnswers: ChoiceAnswer[], 
   quiz: QuizQuestion[],
   question: string,
-  questionOccurrences: Map<string, number>,
   explanation?: string
 ): void {
 
   // Si es multiopción
   if (choiceAnswers.length > 0 && !isOpenEnded && isChoice) {
-    const questionContentKey = buildQuestionContentKey("choice", question, questionOccurrences);
-    const deterministicChoices: ChoiceAnswer[] = choiceAnswers.map((choice, index) => ({
-      ...choice,
-      id: `c-${generateDeterministicHash(`${questionContentKey}::${index}::${choice.text}`)}`,
-    }));
-
     const choiceBlock: ChoiceQuestionBlock = {
-      id: `q-${generateDeterministicHash(questionContentKey)}`,
+      id: crypto.randomUUID(),
       question: question,
-      choices: deterministicChoices,
+      choices: choiceAnswers,
       type: 'choice'
     };
 
@@ -231,16 +210,11 @@ function addToQuiz (
     quiz.push(choiceBlock);
 
   // Si es de desarrollo
-  } else if (isOpenEnded && openEndedAnswer.answer) {
-    const questionContentKey = buildQuestionContentKey("open-ended", question, questionOccurrences);
-
+  } else if (isOpenEnded && openEndedAnswer.id) {
     const openEndedBlock: OpenEndedBlock = {
-      id: `q-${generateDeterministicHash(questionContentKey)}`,
+      id: crypto.randomUUID(),
       question: question,
-      correctAnswer: {
-        ...openEndedAnswer,
-        id: `a-${generateDeterministicHash(`${questionContentKey}::${openEndedAnswer.answer}`)}`,
-      },
+      correctAnswer: openEndedAnswer,
       type: 'open-ended'
     }
 

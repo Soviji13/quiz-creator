@@ -1,209 +1,103 @@
-/* Funciones que conectan la interfaz con la evaluación y la sesión del quiz */
+/* Funciones que conectan la interfaz con evaluateQuiz */
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Result } from "../../types/results";
 import { ChoiceQuestionBlock, OpenEndedBlock } from "../../types/questions";
 import { evaluateChoices } from "../../services/evaluateChoices";
 import { OVER_SCORE } from "../../constants";
 import type { UserOpenEndedAnswers, UserTestSelections } from "../../types/answers";
-import type { QuizBlock } from "../../types/quiz";
-import type { QuizBlockState, QuizSession } from "../../types/storage";
+import { QuizBlock } from "../../types/quiz";
 import { evaluateOpenEnded } from "../../services/evaluateOpenEnded";
 
-const OPEN_ENDED_SAVE_DEBOUNCE_MS = 300;
-
-const EMPTY_BLOCK_STATE: QuizBlockState = {
-  testSelections: {},
-  openEndedSelections: {},
-  showResults: false,
-};
-
-function evaluateQuizQuestions(
-  quizQuestions: QuizBlock[],
-  testSelections: UserTestSelections,
-  openEndedSelections: UserOpenEndedAnswers
-): { quizResult: Result; score: number } {
-  const testQuestions: ChoiceQuestionBlock[] = quizQuestions.filter(
-    (q): q is ChoiceQuestionBlock => q.type === "choice"
-  );
-  const choicesResults = evaluateChoices(testQuestions, testSelections);
-
-  const openEndedQuestions: OpenEndedBlock[] = quizQuestions.filter(
-    (q): q is OpenEndedBlock => q.type === "open-ended"
-  );
-  const openEndedResults = evaluateOpenEnded(openEndedQuestions, openEndedSelections);
-
-  const correctCount = choicesResults.correctCount + openEndedResults.correctCount;
-  const totalQuestions = choicesResults.totalQuestions + openEndedResults.totalQuestions;
-  const score =
-    totalQuestions > 0
-      ? Number(((correctCount / totalQuestions) * OVER_SCORE).toFixed(2))
-      : 0;
-
-  return {
-    quizResult: {
-      totalQuestions,
-      correctCount,
-    },
-    score,
-  };
-}
-
-export function useTest(session?: QuizSession) {
-  const initialState = session?.initialState ?? EMPTY_BLOCK_STATE;
-
-  const [initialEvaluation] = useState(() =>
-    initialState.showResults
-      ? evaluateQuizQuestions(
-          session?.questions ?? [],
-          initialState.testSelections,
-          initialState.openEndedSelections
-        )
-      : { quizResult: { totalQuestions: 0, correctCount: 0 }, score: 0 }
-  );
+export function useTest () {
 
   // Tipo test
-  const [testSelections, setTestSelections] = useState<UserTestSelections>(
-    initialState.testSelections
-  );
+  const [testSelections, setTestSelections] = useState<UserTestSelections>({});
 
   // Tipo abierta
-  const [openEndedSelections, setOpenEndedSelections] = useState<UserOpenEndedAnswers>(
-    initialState.openEndedSelections
-  );
+  const [openEndedSelections, setOpenEndedSelections] = useState<UserOpenEndedAnswers>({});
 
-  const [showResults, setShowResults] = useState<boolean>(initialState.showResults);
-  const [quizResult, setQuizResult] = useState<Result>(initialEvaluation.quizResult);
-  const [score, setScore] = useState<number>(initialEvaluation.score);
-
-  const latestStateRef = useRef<QuizBlockState>(initialState);
-  const debounceTimerRef = useRef<number | null>(null);
-  const hasPendingSaveRef = useRef<boolean>(false);
-
-  const cancelPendingSave = () => {
-    if (debounceTimerRef.current !== null) {
-      window.clearTimeout(debounceTimerRef.current);
-      debounceTimerRef.current = null;
-    }
-    hasPendingSaveRef.current = false;
-  };
-
-  const persistImmediately = (nextState: QuizBlockState) => {
-    cancelPendingSave();
-    latestStateRef.current = nextState;
-    session?.saveState(nextState);
-  };
-
-  const scheduleDebouncedPersist = (nextState: QuizBlockState) => {
-    latestStateRef.current = nextState;
-
-    if (!session) {
-      return;
-    }
-
-    if (debounceTimerRef.current !== null) {
-      window.clearTimeout(debounceTimerRef.current);
-    }
-
-    hasPendingSaveRef.current = true;
-    debounceTimerRef.current = window.setTimeout(() => {
-      debounceTimerRef.current = null;
-      hasPendingSaveRef.current = false;
-      session.saveState(latestStateRef.current);
-    }, OPEN_ENDED_SAVE_DEBOUNCE_MS);
-  };
-
-  // Asegura que no se pierda texto pendiente de debounce al desmontar el bloque
-  useEffect(() => {
-    return () => {
-      if (debounceTimerRef.current !== null) {
-        window.clearTimeout(debounceTimerRef.current);
-        debounceTimerRef.current = null;
-      }
-
-      if (hasPendingSaveRef.current && session) {
-        hasPendingSaveRef.current = false;
-        session.saveState(latestStateRef.current);
-      }
-    };
-  }, [session]);
+  const [showResults, setShowResults] = useState(false);
+  const [quizResult, setQuizResult] = useState<Result>({
+    totalQuestions: 0,
+    correctCount: 0,
+  });
+  
+  const [score, setScore] = useState<number>(0);
 
   /* Marcar o desmarcar tipo test */
   const toggleTestAnswer = (answerId: string, questionId: string) => {
-    const selectedAnswers = latestStateRef.current.testSelections[questionId] ?? [];
+    setTestSelections((prev) => {
 
-    // Si la pregunta ya contenía a la respuesta, la quitamos. En caso contrario, la añadimos
-    const updatedSelectedAnswers = selectedAnswers.includes(answerId)
-      ? selectedAnswers.filter((id) => answerId !== id)
-      : [...selectedAnswers, answerId];
+      const selectedAnswers = prev[questionId] ?? [];
 
-    const nextTestSelections: UserTestSelections = {
-      ...latestStateRef.current.testSelections,
-      [questionId]: updatedSelectedAnswers,
-    };
+      // Si la pregunta ya contenía a la respuesta, la quitamos. En caso contrario, la añadimos
+      const updatedSelectedAnswers = selectedAnswers.includes(answerId) 
+        ? selectedAnswers.filter(id => answerId !== id) 
+        : [...selectedAnswers, answerId]
 
-    setTestSelections(nextTestSelections);
-    persistImmediately({
-      ...latestStateRef.current,
-      testSelections: nextTestSelections,
+      return {
+        ...prev,
+        [questionId]: updatedSelectedAnswers 
+      };
     });
   };
 
   /* Ir actualizando los valores de los inputs de preguntas abiertas */
   const updateOpenEndedSelection = (questionId: string, input: string) => {
-    const nextOpenEndedSelections: UserOpenEndedAnswers = {
-      ...latestStateRef.current.openEndedSelections,
-      [questionId]: input,
-    };
-
-    setOpenEndedSelections(nextOpenEndedSelections);
-    scheduleDebouncedPersist({
-      ...latestStateRef.current,
-      openEndedSelections: nextOpenEndedSelections,
+    setOpenEndedSelections((prev) => {
+      return {
+        ...prev,
+        [questionId]: input
+      };
     });
   };
 
   /* Obtener resultados globales */
-  const getResults = (questionsToEvaluate: QuizBlock[]) => {
-    const evaluation = evaluateQuizQuestions(
-      questionsToEvaluate,
-      latestStateRef.current.testSelections,
-      latestStateRef.current.openEndedSelections
-    );
+  const getResults = (quizQuestions: QuizBlock[]) => {
+
+    // Obtenemos los tipo test
+    const testQuestions: ChoiceQuestionBlock[] = quizQuestions.filter((q): q is ChoiceQuestionBlock => q.type === 'choice')
+    const choicesResults = evaluateChoices(testQuestions, testSelections);
+
+    // Obtenemos las tipo abiertas
+    const openEndedQuestions: OpenEndedBlock[] = quizQuestions.filter((q): q is OpenEndedBlock => q.type === 'open-ended')
+    const openEndedResults = evaluateOpenEnded(openEndedQuestions, openEndedSelections);
+    
+    const correctCount: number = choicesResults.correctCount + openEndedResults.correctCount;
+    const totalQuestions: number = choicesResults.totalQuestions + openEndedResults.totalQuestions;
 
     setShowResults(true);
-    setQuizResult(evaluation.quizResult);
-    setScore(evaluation.score);
 
-    persistImmediately({
-      ...latestStateRef.current,
-      showResults: true,
+    setQuizResult({
+      totalQuestions: totalQuestions,
+      correctCount: correctCount
     });
-  };
 
-  /* Limpiar vistas y estado persistido del bloque */
+    setScore(totalQuestions > 0 
+      ? Number((correctCount / totalQuestions * OVER_SCORE).toFixed(2))
+      : 0
+    );
+  }
+
+
+  /* Limpiar vistas */
   const clearSelections = () => {
-    cancelPendingSave();
-    latestStateRef.current = EMPTY_BLOCK_STATE;
-
     setTestSelections({});
     setOpenEndedSelections({});
-    setQuizResult({ totalQuestions: 0, correctCount: 0 });
-    setScore(0);
+    setQuizResult({totalQuestions: 0, correctCount: 0});
     setShowResults(false);
-
-    session?.clearState();
   };
 
-  return {
-    toggleTestAnswer,
+  return { 
+    toggleTestAnswer, 
     updateOpenEndedSelection,
-    testSelections,
+    testSelections, 
     openEndedSelections,
     clearSelections,
     getResults,
     showResults,
     quizResult,
-    score,
+    score
   };
 }

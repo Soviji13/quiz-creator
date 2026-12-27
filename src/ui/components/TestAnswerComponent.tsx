@@ -31,11 +31,7 @@ export function TestAnswerComponent ({children, isActive, onClick, isCorrect, sh
       className={`quiz-creator-test-answer ${borderColor} ${isActive ? "is-selected" : ""}`}
       role="button"
       tabIndex={0} 
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (!showResults) onClick();
-      }}  
+      onClick={() => {if (!showResults) onClick();}}  
     >
       <p>{children}</p>
     </div>

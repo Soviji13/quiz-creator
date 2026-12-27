@@ -2,13 +2,12 @@
 
 import { TestAnswerComponent } from "./TestAnswerComponent"
 import { useTest } from "../hooks/useQuiz"
-import type { QuizSession } from "../../types/storage";
+import { QuizQuestion } from "../../types/quiz";
 import { OVER_SCORE } from '../../constants'
 import { QuizBlockComponent } from "./QuizBlockComponent";
 import { OpenEndedAnswerComponent } from "./OpenEndedAnswerComponent";
 
-export function QuizViewComponent ({ session }: { session: QuizSession }) {
-  const { questions: quizQuestions } = session;
+export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuestion[]}) {
 
   const { 
     toggleTestAnswer,
@@ -20,7 +19,7 @@ export function QuizViewComponent ({ session }: { session: QuizSession }) {
     showResults,
     quizResult,
     score
-  } = useTest(session);
+  } = useTest();
   
   return (
     <div>
@@ -65,23 +64,14 @@ export function QuizViewComponent ({ session }: { session: QuizSession }) {
       <div style={{display: 'flex', alignItems: 'center'}}>
         <button 
           className="button"
-          type="button"
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            getResults(quizQuestions);
-          }}
+          onClick={() => {getResults(quizQuestions)}}
         >
           Comprobar resultados
         </button>
         <button 
           className="button"
           type="button"
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            clearSelections();
-          }}
+          onClick={() => clearSelections()}
         >
           Limpiar
         </button>

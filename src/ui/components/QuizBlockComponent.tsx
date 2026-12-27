@@ -15,11 +15,7 @@ export function QuizBlockComponent ({question, children, showResults, explanatio
         {children}
       </div>
       {showResults && explanation && 
-      <details
-        className="quiz-creator-explanation"
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <details className="quiz-creator-explanation">
         <summary><em>Ver explicación / consejo:</em></summary>
         <p><em>{explanation}</em></p>
       </details>
