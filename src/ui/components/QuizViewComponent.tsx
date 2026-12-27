@@ -27,12 +27,17 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
   
   return (
     <div>
-      { quizQuestions.map((block, i) => (
+      { quizQuestions.map((block, i) => {
+        const hasCorrectChoice =
+          block.type !== 'choice' || block.choices.some((choice) => choice.correct);
+
+        return (
         <QuizBlockComponent
           question={`${i+1}. ${block.question}`} 
           showResults={showResults}
           key={block.id}
-          {...(block.explanation && { explanation: block.explanation })} 
+          {...(block.explanation && { explanation: block.explanation })}
+          {...(!hasCorrectChoice && { warning: "Esta pregunta no tiene marcadas respuestas correctas" })}
         >
           {/* Tipo test */}
           { block.type === 'choice' 
@@ -64,7 +69,8 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
           ) : (<p>No se corresponde a ningún tipo</p>)
         }
         </QuizBlockComponent>
-      ))} 
+        );
+      })} 
       <div style={{display: 'flex', alignItems: 'center'}}>
         <button 
           className="button"

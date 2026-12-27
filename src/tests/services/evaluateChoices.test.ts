@@ -217,7 +217,7 @@ function createQuestion(
       });
     });
 
-    it("no debe romper ni dividir entre cero si una pregunta no tiene ninguna respuesta correcta configurada", () => {
+    it("no debe romper ni dividir entre cero ni contar en el total si una pregunta no tiene ninguna respuesta correcta configurada", () => {
       const questionWithoutCorrect = createQuestion("q-broken", [
         { id: "x1", correct: false },
         { id: "x2", correct: false },
@@ -228,8 +228,29 @@ function createQuestion(
       });
 
       expect(result).toEqual({
-        totalQuestions: 1,
+        totalQuestions: 0,
         correctCount: 0,
+      });
+    });
+
+    it("en un caso mixto, solo debe contar la pregunta con respuesta correcta en totalQuestions y correctCount", () => {
+      const validQuestion = createQuestion("q-valid", [
+        { id: "v1", correct: true },
+        { id: "v2", correct: false },
+      ]);
+      const brokenQuestion = createQuestion("q-broken", [
+        { id: "x1", correct: false },
+        { id: "x2", correct: false },
+      ]);
+
+      const result = evaluateChoices([validQuestion, brokenQuestion], {
+        "q-valid": ["v1"],
+        "q-broken": ["x1"],
+      });
+
+      expect(result).toEqual({
+        totalQuestions: 1,
+        correctCount: 1,
       });
     });
   });
