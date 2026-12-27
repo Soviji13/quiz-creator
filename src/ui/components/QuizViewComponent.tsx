@@ -85,7 +85,7 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
         >
           Limpiar
         </button>
-        {showResults &&
+        {showResults && quizResult.totalQuestions > 0 &&
           <p 
             style={{
               fontWeight: 600, 

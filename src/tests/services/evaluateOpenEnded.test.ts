@@ -178,7 +178,7 @@ describe("casos borde y resiliencia", () => {
     });
   });
 
-  it("no debe romper ni devolver NaN si la pregunta no tiene keywords configuradas", () => {
+  it("no debe contar ni devolver NaN si la pregunta no tiene keywords configuradas", () => {
     const questionWithoutKw = createOpenQuestion("q-empty", []);
     const userInput = {
       "q-empty": "Cualquier respuesta del usuario",
@@ -187,8 +187,29 @@ describe("casos borde y resiliencia", () => {
     const result = evaluateOpenEnded([questionWithoutKw], userInput);
 
     expect(result).toEqual({
-      totalQuestions: 1,
+      totalQuestions: 0,
       correctCount: 0,
     });
+  });
+
+  it("debe excluir de la puntuación las preguntas abiertas sin keywords cuando se mezclan con preguntas con keywords", () => {
+    const questions = [
+      createOpenQuestion("q1", ["Sol"]),
+      createOpenQuestion("q2", []),
+      createOpenQuestion("q3", ["Tierra", "Luna"]),
+      createOpenQuestion("q4", []),
+    ];
+
+    const userInput = {
+      q1: "El Sol es una estrella",
+      q2: "Respuesta libre sin palabras clave",
+      q3: "La Tierra gira alrededor del Sol",
+      q4: "Otra respuesta libre",
+    };
+
+    const result = evaluateOpenEnded(questions, userInput);
+
+    expect(result.totalQuestions).toBe(2);
+    expect(result.correctCount).toBeCloseTo(1.5);
   });
 });
