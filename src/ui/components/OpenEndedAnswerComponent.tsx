@@ -30,7 +30,7 @@ function highlightText (text: string, keyWords: string[], currentInput: string) 
       // Si es palabra clave
       if (keySet.has(w.toLowerCase())) {
         return (
-          <span key={i} className={`quiz-creator-keyword-highlight ${!currentInput.toLowerCase().contains(w.toLowerCase()) ? 'red' : ''}`}>
+          <span key={i} className={`quiz-creator-keyword-highlight ${!currentInput.toLowerCase().includes(w.toLowerCase()) ? 'red' : ''}`}>
             {w}
           </span>
         )
