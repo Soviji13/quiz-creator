@@ -20,6 +20,10 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
     quizResult,
     score
   } = useTest();
+
+  const formattedCorrectCount = Number.isFinite(quizResult.correctCount)
+    ? Number(quizResult.correctCount.toFixed(2))
+    : 0;
   
   return (
     <div>
@@ -83,7 +87,7 @@ export function QuizViewComponent ({ quizQuestions }: {quizQuestions: QuizQuesti
               marginLeft: '10px',
             }}
           >
-            {`Resultado: ${quizResult.correctCount} / ${quizResult.totalQuestions} (${score} / ${OVER_SCORE})`}
+            {`Resultado: ${formattedCorrectCount} / ${quizResult.totalQuestions} (${score} / ${OVER_SCORE})`}
           </p>
         }
       </div>
