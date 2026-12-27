@@ -1,6 +1,6 @@
 {
   "name": "quiz-creator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A simple quiz creator, specifically designed for exams",
   "main": "main.js",
   "type": "module",
