@@ -50,6 +50,12 @@
   &.correct {
     border: var(--color-green) 1px solid;
   }
+
+  /* Indicador visible al navegar con teclado (Tab) */
+  &:focus-visible {
+    outline: 2px solid var(--text-normal);
+    outline-offset: 1px;
+  }
 }
 
 
