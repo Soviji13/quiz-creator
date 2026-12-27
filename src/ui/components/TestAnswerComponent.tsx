@@ -26,12 +26,20 @@ export function TestAnswerComponent ({children, isActive, onClick, isCorrect, sh
     borderColor = 'normal';
   }
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (!showResults) onClick();
+    }
+  };
+
   return (
     <div 
       className={`quiz-creator-test-answer ${borderColor} ${isActive ? "is-selected" : ""}`}
       role="button"
       tabIndex={0} 
-      onClick={() => {if (!showResults) onClick();}}  
+      onClick={() => {if (!showResults) onClick();}}
+      onKeyDown={handleKeyDown}
     >
       <p>{children}</p>
     </div>
