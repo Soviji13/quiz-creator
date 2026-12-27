@@ -34,7 +34,8 @@ https://soviji13.github.io/quiz-creator/
 
 Quick links to the main guides in this repository:
 
-- [Install the plugin](./docs/install-the-plugin.md)
+- [Install with BRAT (Recommended)](./docs/installation/brat.md)
+- [Install from source code](./docs/installation/manual.md)
 - [Create your first quiz](./docs/create-your-first-quiz.md)
 
 ## Contributing

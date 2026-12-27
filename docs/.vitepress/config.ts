@@ -14,14 +14,22 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Home', link: '/' },
+          { text: 'Installation', link: '/installation/brat' },
           { text: 'Create your first quiz', link: '/create-your-first-quiz' }
         ],
         sidebar: [
           {
+            text: 'Installation',
+            collapsed: false,
+            items: [
+              { text: 'With BRAT (Recommended)', link: '/installation/brat' },
+              { text: 'From source code', link: '/installation/manual' }
+            ]
+          },
+          {
             text: 'Getting started',
             collapsed: false,
             items: [
-              { text: 'Install the plugin', link: '/install-the-plugin'},
               { text: 'Create your first quiz', link: '/create-your-first-quiz' }
             ]
           }
@@ -37,14 +45,22 @@ export default defineConfig({
       themeConfig: {
         nav: [
           { text: 'Inicio', link: '/es/' },
+          { text: 'Instalación', link: '/es/installation/brat' },
           { text: 'Crea tu primer quiz', link: '/es/create-your-first-quiz' }
         ],
         sidebar: [
           {
+            text: 'Instalación',
+            collapsed: false,
+            items: [
+              { text: 'Con BRAT (Recomendado)', link: '/es/installation/brat' },
+              { text: 'Desde el código fuente', link: '/es/installation/manual' }
+            ]
+          },
+          {
             text: 'Primeros pasos',
             collapsed: false,
             items: [
-              { text: 'Instala el plugin', link: '/es/install-the-plugin'},
               { text: 'Crea tu primer quiz', link: '/es/create-your-first-quiz' }
             ]
           }
