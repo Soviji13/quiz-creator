@@ -60,8 +60,10 @@ quiz-creator/
 │   ├── images/                        # Documentation screenshots
 │   └── internal/
 │       ├── architecture.md            # This technical architecture guide
+│       ├── initial-flow.md            # Initial general flow and Mermaid diagram
 │       └── es/
-│           └── architecture.md        # Spanish translation of this guide
+│           ├── architecture.md        # Spanish translation of this guide
+│           └── flujo_inicial.md       # Spanish translation of the initial flow guide
 └── .github/workflows/                 # CI/CD and repository automation
     ├── ci.yml                         # Lint, tests with coverage (Codecov), and build
     ├── deploy-docs.yml                # Builds and deploys VitePress docs to GitHub Pages
