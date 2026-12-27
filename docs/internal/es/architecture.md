@@ -60,8 +60,10 @@ quiz-creator/
 │   ├── images/                        # Capturas de pantalla de la documentación
 │   └── internal/
 │       ├── architecture.md            # Guía técnica de arquitectura en inglés
+│       ├── initial-flow.md            # Flujo general inicial y diagrama Mermaid en inglés
 │       └── es/
-│           └── architecture.md        # Esta guía técnica de arquitectura en español
+│           ├── architecture.md        # Esta guía técnica de arquitectura en español
+│           └── flujo_inicial.md       # Flujo general inicial y diagrama Mermaid en español
 └── .github/workflows/                 # CI/CD y automatizaciones del repositorio
     ├── ci.yml                         # Lint, tests con cobertura (Codecov) y build
     ├── deploy-docs.yml                # Compila y despliega la documentación de VitePress en GitHub Pages
